@@ -871,7 +871,7 @@
   const favoritesFilterButton = $('#favorites-filter');
   const iframeSystemToggle = $('#iframe-system-toggle');
   const syncIframeSystemToggle = () => {
-    const bridge = bridgeOf();
+    const bridge = window.__discardInspectorBridge;
     const enabled = bridge?.iframeHooksEnabled !== false;
     iframeSystemToggle.setAttribute('aria-pressed', String(enabled));
     iframeSystemToggle.textContent = 'IFRAME SYSTEM: ' + (enabled ? 'ON' : 'OFF');
@@ -880,7 +880,7 @@
       : 'Iframe hooks are disabled. Turn on to restore standalone-game hooks for new iframe loads.';
   };
   iframeSystemToggle.onclick = () => {
-    const bridge = bridgeOf();
+    const bridge = window.__discardInspectorBridge;
     if (!bridge?.setIframeHooksEnabled) {
       hookStatus.textContent = 'IFRAME SYSTEM CONTROL UNAVAILABLE :: reload the loader';
       return;
