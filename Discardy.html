@@ -157,15 +157,22 @@
           if (saved === "0") iframeHooksEnabled = false;
           else if (saved === "1") iframeHooksEnabled = true;
         } catch {}
+        const standaloneRootNames = ["Shifting Worlds.solo", "Apex Collision.solo"];
         const setIframeHooksEnabled = enabled => {
           iframeHooksEnabled = enabled === true;
+          if (!iframeHooksEnabled) standaloneRootNames.forEach(name => roots.delete(name));
           try { localStorage.setItem(IFRAME_HOOKS_KEY, iframeHooksEnabled ? "1" : "0"); } catch {}
           return iframeHooksEnabled;
         };
         const at = (value, path) => path.reduce((object, key) => object == null ? undefined : object[key], value);
         const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-        const register = (name, read, write, mode, reason = "") =>
+        const register = (name, read, write, mode, reason = "") => {
+          if (standaloneRootNames.includes(name) && !iframeHooksEnabled) {
+            roots.delete(name);
+            return;
+          }
           roots.set(name, { read, write, mode, reason });
+        };
         const requireValue = (condition, message) => { if (!condition) throw new Error(message); };
         const local = (name, read, apply, key, options = {}) => {
           register(name, read, async (value, path = [], expected) => {
