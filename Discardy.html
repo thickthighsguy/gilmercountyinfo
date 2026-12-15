@@ -1,0 +1,2531 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Menu</title>
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/helpmeid/Discard/main/discard-icon.png" referrerpolicy="no-referrer">
+  <style>body { margin: 0; display: grid; min-height: 100vh; place-items: center; font: 14px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; background: #050505; color: #ff4d4d; text-align: center; letter-spacing: 1px; text-shadow: 0 0 8px rgba(255, 43, 43, 0.6); }</style>
+</head>
+<body>
+  <p id="status">[ THE MENU ] starting loader…</p>
+  <script id="discard-loader-diagnostic">
+    (() => {
+      const status = document.getElementById("status");
+      const reportError = (error, details = "") => {
+        if (status.isConnected) {
+          const suffix = details ? " (" + details + ")" : "";
+          status.title = String(error?.stack || error);
+          status.textContent = "[ THE MENU ] startup script error" + suffix + ": " + String(error?.message || error).slice(0, 100);
+        }
+      };
+      window.__discardLoaderStarted = false;
+      window.addEventListener("error", (event) => {
+        const file = event.filename ? event.filename.split("/").pop() : "inline script";
+        reportError(event.error || event.message, `${file}:${event.lineno || "?"}:${event.colno || "?"}`);
+      }, { once: true });
+      window.addEventListener("securitypolicyviolation", (event) => {
+        const source = event.sourceFile ? event.sourceFile.split("/").pop() : "inline script";
+        reportError(
+          new Error(`Blocked by Content Security Policy: ${event.violatedDirective}`),
+          `${source}:${event.lineNumber || "?"}:${event.columnNumber || "?"}; ${event.blockedURI || "inline"}`
+        );
+      });
+      window.addEventListener("unhandledrejection", (event) => reportError(event.reason));
+      status.textContent = "[ THE MENU ] JavaScript is enabled; starting loader…";
+      setTimeout(() => {
+        if (!window.__discardLoaderStarted && status.isConnected &&
+            status.textContent === "[ THE MENU ] JavaScript is enabled; starting loader…") {
+          try {
+            const loaderScript = document.getElementById("discard-loader-main");
+            if (!loaderScript) throw new Error("Main loader script element is missing.");
+            new Function(loaderScript.textContent);
+            status.textContent = "[ THE MENU ] loader code parses but its script did not execute. Check browser extensions or page policy.";
+          } catch (error) {
+            const loaderScript = document.getElementById("discard-loader-main");
+            const code = loaderScript?.textContent || "";
+            let position = null;
+            if (String(error?.message || error).includes("<") && code) {
+              const hasSameSyntaxError = (length) => {
+                try {
+                  new Function(code.slice(0, length));
+                  return false;
+                } catch (candidate) {
+                  return candidate.message === error.message;
+                }
+              };
+              let low = 0;
+              let high = 1;
+              while (high < code.length && !hasSameSyntaxError(high)) {
+                low = high;
+                high = Math.min(code.length, high * 2);
+              }
+              if (hasSameSyntaxError(high)) {
+                while (high - low > 1) {
+                  const middle = low + Math.floor((high - low) / 2);
+                  if (hasSameSyntaxError(middle)) high = middle;
+                  else low = middle;
+                }
+                const index = code.lastIndexOf("<", high - 1);
+                if (index >= 0) {
+                  const before = code.slice(0, index);
+                  position = {
+                    line: before.split("\n").length,
+                    column: index - before.lastIndexOf("\n"),
+                  };
+                }
+              }
+            }
+            const lineNumber = error.lineNumber || error.line || error.loc?.line || position?.line;
+            const columnNumber = error.columnNumber || error.column || error.loc?.column || position?.column;
+            const sourceLine = lineNumber ? code.split("\n")[lineNumber - 1]?.trim().slice(0, 80) : "";
+            const details = lineNumber
+              ? `line ${lineNumber}:${columnNumber || "?"} ${sourceLine}; ${loaderScript?.tagName || "missing"} type=${loaderScript?.type || "classic"} chars=${code.length} tail=${JSON.stringify(code.slice(-32))}`
+              : `${code.length} chars; begins ${JSON.stringify(code.trimStart().slice(0, 45))}; tag=${loaderScript?.tagName || "missing"} type=${loaderScript?.type || "classic"}`;
+            reportError(error, details);
+          }
+        }
+      }, 3000);
+    })();
+  </script>
+  <script id="discard-loader-main">
+    (async () => {
+      window.__discardLoaderStarted = true;
+      const status = document.getElementById("status");
+      status.textContent = "[ THE MENU ] loading repository index…";
+      const base = "https://raw.githubusercontent.com/helpmeid/Discard/main/";
+      const cacheKey = "discard-loader-cache";
+      const requestTimeoutMs = 20000;
+      const pendingRequests = new Set();
+
+      const secureFetch = (url, options, signal) => {
+        const target = new URL(url, location.href);
+        if (target.protocol !== "https:") {
+          throw new Error("Refusing a non-HTTPS request.");
+        }
+        const requestOptions = {
+          ...options,
+          mode: "cors",
+          credentials: "omit",
+          referrerPolicy: "no-referrer",
+          redirect: "error",
+          signal,
+        };
+        if (target.hostname === "raw.githubusercontent.com") {
+          if (target.origin !== "https://raw.githubusercontent.com") {
+            throw new Error("Refusing an unexpected GitHub origin.");
+          }
+          requestOptions.cache = "no-store";
+        }
+        return fetch(target.href, requestOptions);
+      };
+
+      const fetchWithTimeout = async (url, options, read, label = url) => {
+        const controller = new AbortController();
+        pendingRequests.add(controller);
+        const timeout = setTimeout(() => controller.abort(), requestTimeoutMs);
+        try {
+          return await read(await secureFetch(url, options, controller.signal));
+        } catch (error) {
+          if (controller.signal.aborted) throw new Error(`Timed out loading ${label}.`);
+          throw error;
+        } finally {
+          clearTimeout(timeout);
+          pendingRequests.delete(controller);
+        }
+      };
+
+      const get = async (name) => {
+        const cleanName = name.replace(/^\.?\//, "").split("?")[0];
+        return fetchWithTimeout(`${base}${cleanName}`, {}, async response => {
+          if (!response.ok) throw new Error(`${cleanName} (${response.status})`);
+          return response.text();
+        }, cleanName);
+      };
+
+      const safeInline = (code) =>
+        code.replace(/<\/script/gi, "\\x3C/script")
+          .replace(new RegExp("<" + "!--", "g"), "\\x3C!--");
+
+      const bridgeBootstrap = () => {
+        const roots = new Map();
+        const issues = [];
+        const at = (value, path) => path.reduce((object, key) => object == null ? undefined : object[key], value);
+        const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+        const register = (name, read, write, mode, reason = "") =>
+          roots.set(name, { read, write, mode, reason });
+        const requireValue = (condition, message) => { if (!condition) throw new Error(message); };
+        const local = (name, read, apply, key, options = {}) => {
+          register(name, read, async (value, path = [], expected) => {
+            if (expected !== undefined) requireValue(equal(read(), expected), "App state changed while editing. Rescan and retry.");
+            if (options.guard) requireValue(options.guard(), options.blocked || "Open this game in local/solo mode first.");
+            if (options.validate) requireValue(options.validate(value), "Invalid " + name + " data; the app would reject this save.");
+            const projected = options.project ? options.project(value) : value;
+            const persisted = options.savedView ? options.savedView(projected) : projected;
+            requireValue(equal(at(persisted, path), at(value, path)), "This field is transient and excluded by the app's save format.");
+            const storageKey = typeof key === "function" ? key() : key;
+            requireValue(!!storageKey, "No active save/profile. Open the game first.");
+            const previous = localStorage.getItem(storageKey);
+            const raw = options.encode ? options.encode(value) : JSON.stringify(projected);
+            requireValue(typeof raw === "string", "The value cannot be saved.");
+            const previousLive = structuredClone(read());
+            let applying = false;
+            try {
+              localStorage.setItem(storageKey, raw);
+              requireValue(localStorage.getItem(storageKey) === raw, "Save verification failed.");
+              if (options.verify) requireValue(options.verify(value), "The app rejected or normalized the saved data.");
+              applying = true;
+              apply(value);
+            } catch (error) {
+              try {
+                if (previous === null) localStorage.removeItem(storageKey);
+                else localStorage.setItem(storageKey, previous);
+                if (applying) apply(previousLive);
+              } catch (rollbackError) {
+                throw new Error(error.message + "; restoring the previous save also failed: " + rollbackError.message);
+              }
+              throw error;
+            }
+          }, "Saved locally + applied live");
+        };
+        const live = (name, read, apply, guard = () => true) =>
+          register(name, read, async (value) => {
+            requireValue(guard(), "This state is not locally authoritative. Use its saved record instead.");
+            apply(value);
+          }, "Live only; this variable has no native save");
+        Object.defineProperty(window, "__discardInspectorBridge", {
+          configurable: true,
+          value: { roots, issues, register, local, live, requireValue, equal, at }
+        });
+        const shiftingHook = `
+;(() => {
+  const b = parent.__discardInspectorBridge;
+  if (!b) return;
+  const attached = () => parent.document.getElementById("shiftingFrame")?.contentDocument === document;
+  const read = () => attached() && !peer && links.size === 0 ? ({
+    hp, form, score,
+    position: { x: me.g.position.x, y: me.g.position.y, z: me.g.position.z },
+    config: config()
+  }) : null;
+  const validConfig = value => value && typeof value.name === "string" && value.name.length <= 20 &&
+    ["Car", "Plane", "Helicopter", "Boat"].includes(value.type) &&
+    ["paint", "trim", "energy"].every(key => typeof value[key] === "string" && /^#[0-9a-f]{6}$/i.test(value[key])) &&
+    ["Scout", "Heavy", "Angular"].includes(value.armor) &&
+    ["Pulse cannon", "Scatter blaster", "Rail cannon"].includes(value.weapon);
+  b.live("Shifting Worlds.solo", read, value => {
+    b.requireValue(attached() && !peer && links.size === 0, "Shifting Worlds cheats are available in an active solo session only.");
+    b.requireValue(Number.isFinite(value.hp) && value.hp >= 0 && value.hp <= 1000000 &&
+      Number.isFinite(value.score) && value.score >= 0 && value.score <= 1000000000 &&
+      typeof value.form === "boolean" && value.position &&
+      Number.isFinite(value.position.x) && Math.abs(value.position.x) <= 870 &&
+      Number.isFinite(value.position.y) && value.position.y >= 0 && value.position.y <= 160 &&
+      Number.isFinite(value.position.z) && Math.abs(value.position.z) <= 870 &&
+      validConfig(value.config), "Invalid Shifting Worlds cheat data.");
+    for (const key of ["name", "type", "paint", "trim", "energy", "armor", "weapon"]) {
+      document.getElementById(key).value = value.config[key];
+    }
+    rebuild();
+    hp = value.hp; score = value.score; form = value.form;
+    me.g.position.set(value.position.x, value.position.y, value.position.z);
+  }, () => attached() && !peer && links.size === 0);
+})();
+`;
+        const apexHook = `
+;(() => {
+  const b = parent.__discardInspectorBridge;
+  if (!b) return;
+  const attached = () => parent.document.getElementById("apexFrame")?.contentDocument === document;
+  const read = () => attached() && mode === "solo" ? ({
+    cash: garage.cash, owned: garage.owned.slice(), wins: garage.wins, races: garage.races,
+    carCount: specs.length,
+    vehicle: (() => {
+      const car = vehicles.find(item => item.id === localId);
+      return car ? { hp: car.hp, engine: car.engine, wheel: car.wheel, dent: car.dent.slice() } : null;
+    })()
+  }) : null;
+  b.live("Apex Collision.solo", read, value => {
+    b.requireValue(attached() && mode === "solo", "Apex Collision cheats are available in an active solo session only.");
+    b.requireValue(Number.isFinite(value.cash) && value.cash >= 0 && value.cash <= 1000000000 &&
+      Number.isSafeInteger(value.wins) && value.wins >= 0 &&
+      Number.isSafeInteger(value.races) && value.races >= 0 &&
+      value.carCount === specs.length && Array.isArray(value.owned) &&
+      value.owned.every(car => Number.isInteger(car) && car >= 0 && car < specs.length), "Invalid Apex Collision garage data.");
+    garage.cash = Math.floor(value.cash);
+    garage.owned = [...new Set(value.owned)];
+    garage.wins = value.wins; garage.races = value.races;
+    if (value.vehicle !== null) {
+      const car = vehicles.find(item => item.id === localId);
+      b.requireValue(!!car && value.vehicle && Number.isFinite(value.vehicle.hp) && value.vehicle.hp >= 0 && value.vehicle.hp <= 100 &&
+        Number.isFinite(value.vehicle.engine) && value.vehicle.engine >= 0 && value.vehicle.engine <= 100 &&
+        Number.isFinite(value.vehicle.wheel) && value.vehicle.wheel >= 0 && value.vehicle.wheel <= 0.8 &&
+        Array.isArray(value.vehicle.dent) && value.vehicle.dent.length === 4 &&
+        value.vehicle.dent.every(amount => Number.isFinite(amount) && amount >= 0 && amount <= 1), "Invalid Apex Collision vehicle data.");
+      car.hp = value.vehicle.hp; car.engine = value.vehicle.engine; car.wheel = value.vehicle.wheel;
+      car.dent = value.vehicle.dent.slice();
+    }
+    saveGarage(); updateWallet();
+    if (!racing) refreshSpec();
+  }, () => attached() && mode === "solo");
+})();
+`;
+        const instrumentSrcdoc = (frame, value) => {
+          let html = String(value);
+          if (frame.id === "shiftingFrame") {
+            let injected = false;
+            html = html.replace(/(<script\b[^>]*type=["']module["'][^>]*>)([\s\S]*?)(<\/script>)/i,
+              (match, open, body, close) => {
+                if (injected) return match;
+                injected = true;
+                return open + body + shiftingHook + close;
+              });
+            if (!injected) issues.push("Shifting Worlds: module script hook marker was not found.");
+          } else if (frame.id === "apexFrame") {
+            const markers = html.match(/\}\)\(\)\.catch\(e=>/g) || [];
+            if (markers.length !== 1) {
+              issues.push("Apex Collision: game script hook marker was not found or was ambiguous.");
+            } else {
+              html = html.replace(/\}\)\(\)\.catch\(e=>/, marker => apexHook + marker);
+            }
+          }
+          return html;
+        };
+        const srcdocDescriptor = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, "srcdoc");
+        if (!srcdocDescriptor?.get || !srcdocDescriptor?.set || !srcdocDescriptor.configurable) {
+          issues.push("Standalone game cheats: iframe srcdoc interception is unavailable.");
+        } else {
+          Object.defineProperty(HTMLIFrameElement.prototype, "srcdoc", {
+            configurable: true,
+            enumerable: srcdocDescriptor.enumerable,
+            get: srcdocDescriptor.get,
+            set(value) {
+              let html = value;
+              try {
+                if (this.id === "shiftingFrame" || this.id === "apexFrame") html = instrumentSrcdoc(this, value);
+              } catch (error) {
+                issues.push("Standalone game hook failed: " + error.message);
+                console.warn("Discard inspector standalone-game hook failed:", error);
+              }
+              return srcdocDescriptor.set.call(this, html);
+            }
+          });
+        }
+      };
+
+      const discardHooks = {
+        "clicker.js": () => {
+          const b = window.__discardInspectorBridge;
+          b.local("Event Horizon.game", () => game, value => { game = value; recompute(); }, () => saveKey, {
+            guard: () => !!game && !!saveKey,
+            validate: value => {
+              const normalized = normalize(value);
+              return normalized && b.equal({ ...normalized, last: value.last }, value);
+            }
+          });
+          b.live("Event Horizon.derivedStats", () => S, value => { S = value; });
+          b.live("Event Horizon.buffs", () => buffs, value => {
+            Object.keys(buffs).forEach(key => delete buffs[key]);
+            Object.assign(buffs, value);
+          });
+        },
+        "block-blast.js": () => {
+          const b = window.__discardInspectorBridge;
+          b.local("Block Blast.solo", () => ({ v: 3, board, hand: hands[0], score, combo, misses }), value => {
+            board = value.board; hands[0] = value.hand; score = value.score; combo = value.combo; misses = value.misses;
+            render();
+          }, SOLO_SAVE_KEY, {
+            guard: () => mode === "solo" && playing && !over,
+            verify: value => {
+              const saved = readSoloSave();
+              return saved && saved.score === value.score && saved.combo === value.combo && saved.misses === value.misses &&
+                b.equal(saved.board, value.board) && b.equal(saved.hand, value.hand);
+            }
+          });
+          b.local("Block Blast.best", () => root ? best : Number(localStorage.getItem("discard-block-puzzle-best")) || 0,
+            value => { best = value; }, "discard-block-puzzle-best", {
+            validate: value => Number.isSafeInteger(value) && value >= 0,
+            encode: String
+          });
+        },
+        "tetris.js": () => {
+          const b = window.__discardInspectorBridge;
+          b.local("Tetris.best", () => root ? best : Number(localStorage.getItem(key)) || 0,
+            value => { best = value; dirty = true; }, key, {
+            validate: value => Number.isSafeInteger(value) && value >= 0,
+            encode: String
+          });
+          b.live("Tetris.run", () => ({ score, lines, level, board, active, queue, held, paused }), value => {
+            ({ score, lines, level, board, active, queue, held, paused } = value); dirty = true;
+          });
+        },
+        "brick-toss.js": () => {
+          const b = window.__discardInspectorBridge;
+          b.local("Brick Toss.profile", () => data, value => {
+            owned.splice(0, owned.length, ...value.owned);
+            equipped.splice(0, equipped.length, ...value.equipped);
+            Object.assign(data, value, { owned, equipped });
+          }, key, {
+            validate: value => ["strength", "wins", "best", "total", "throws"].every(field => number(value[field]) === value[field]) &&
+              Array.isArray(value.owned) && value.owned.length === pets.length &&
+              value.owned.every(count => number(count) === count) && Array.isArray(value.equipped) &&
+              value.equipped.length <= 3 && new Set(value.equipped).size === value.equipped.length &&
+              value.equipped.every(id => Number.isInteger(id) && value.owned[id] > 0)
+          });
+        },
+        "discard-arcade.js": () => {
+          const b = window.__discardInspectorBridge;
+          b.local("Cat Courtyards.progress", () => ({ level: catLevel, unlocked: unlockedCatLevel }), value => {
+            catLevel = value.level; unlockedCatLevel = value.unlocked;
+          }, catProgressKey, {
+            validate: value => Number.isSafeInteger(value.level) && Number.isSafeInteger(value.unlocked) &&
+              value.level > 0 && value.level <= value.unlocked
+          });
+        },
+        "block-mystery.js": () => {
+          const b = window.__discardInspectorBridge;
+          b.local("Block Mystery.profile", () => ({ look, coins: bank, low }), value => {
+            look = cleanLook(value.look); bank = value.coins; low = value.low; uiKey = "";
+          }, () => profile ? saveKey() : null, {
+            guard: () => !!profile,
+            validate: value => Number.isSafeInteger(value.coins) && value.coins >= 0 &&
+              typeof value.low === "boolean" && b.equal(cleanLook(value.look), value.look)
+          });
+          b.register("Block Mystery.round", () => state, async () => {
+            throw new Error("This is a display snapshot, not the authoritative match. Use the solo match cheats instead.");
+          }, "Read-only snapshot; refreshed each tick");
+          const soloCheats = () => {
+            if (mode !== "solo" || room || state?.phase !== "play") return null;
+            const self = match?.players.find(player => player.id === me && player.alive);
+            if (!self) return null;
+            return {
+              murderer: match.players.find(player => player.role === "Murderer")?.name || "Unknown",
+              armed: self.armed,
+              cooldown: self.cooldown || 0,
+              rushCooldown: self.rushCooldown || 0,
+              senseCooldown: self.senseCooldown || 0
+            };
+          };
+          b.register("Block Mystery.soloCheats", soloCheats, async (value, path, expected) => {
+            const current = soloCheats();
+            b.requireValue(!!current, "Start a solo round and stay alive first.");
+            b.requireValue(b.equal(current, expected), "Match state changed while editing. Retry.");
+            b.requireValue(value.murderer === current.murderer && typeof value.armed === "boolean" &&
+              ["cooldown", "rushCooldown", "senseCooldown"].every(key => Number.isFinite(value[key]) && value[key] >= 0),
+              "Invalid solo cheat data.");
+            const self = match.players.find(player => player.id === me && player.alive);
+            Object.assign(self, { armed: value.armed, cooldown: value.cooldown,
+              rushCooldown: value.rushCooldown, senseCooldown: value.senseCooldown });
+            update(match.view(me));
+          }, "Authoritative solo match; live only");
+        },
+        "meme-tower-defense.js": () => {
+          const b = window.__discardInspectorBridge;
+          b.local("Meme Tower Defense.profile", () => profile, value => { profile = value; lastMenuSignature = ""; }, PROFILE_KEY, {
+            guard: () => !!profile,
+            validate: value => value && Number.isFinite(value.coins) && value.coins >= 0 &&
+              Number.isFinite(value.xp) && value.xp >= 0 && Array.isArray(value.unlocked) &&
+              value.unlocked.every(unit => typeof unit === "string") &&
+              STARTERS.every(unit => value.unlocked.includes(unit)) &&
+              new Set(value.unlocked).size === value.unlocked.length && Array.isArray(value.equipped) &&
+              new Set(value.equipped).size === value.equipped.length &&
+              value.equipped.length <= slotsFor(levelFor(value.xp)) &&
+              value.equipped.every(unit => value.unlocked.includes(unit))
+          });
+          b.local("Meme Tower Defense.solo", () => game, value => { game = value; lastUI = 0; }, SOLO_KEY, {
+            guard: () => !!game && !game.coop && !game.ended,
+            project: value => ({
+              ...value, host: null, cash: { solo: value.cash[id()] || 0 }, players: [],
+              towers: value.towers.map(t => ({ ...t, owner: "solo" })),
+              enemies: value.enemies.slice(0, 210), effects: [],
+              active: !!value.active, spawn: value.spawn || 0, spawnCooldown: value.spawnCooldown || 0
+            }),
+            savedView: value => ({
+              ...value, cash: { [id()]: value.cash.solo },
+              towers: value.towers.map(tower => ({ ...tower, owner: id() }))
+            }),
+            verify: () => !!loadSolo()
+          });
+        },
+        "oakhaven-demo.js": () => {
+          const b = window.__discardInspectorBridge;
+          b.register("Oakhaven.world", () => s, async (value, path) => {
+            b.requireValue(!!profile && !!selected && own() && mode !== "guest", "Open your own named Oakhaven world first.");
+            const projected = E.save(value);
+            b.requireValue(E.validState(projected), "Oakhaven rejected this checkpoint.");
+            b.requireValue(b.equal(b.at(projected, path), b.at(value, path)), "This field is transient and excluded by Oakhaven's checkpoint format.");
+            b.requireValue(profile.update(selected.id, { checkpoint: value, seconds: worldSeconds + Math.max(0, value.time - worldStart) }), "Oakhaven could not save this checkpoint.");
+            const saved = profile.read().worlds.find(world => world.id === selected.id)?.checkpoint;
+            b.requireValue(b.equal(saved, projected), "Oakhaven checkpoint verification failed.");
+            s = value;
+          }, "Saved to the current named world + applied live");
+          b.local("Oakhaven.options", () => options, value => { options = value; }, () => profile?.key, {
+            guard: () => !!profile && own(),
+            encode: value => JSON.stringify({ ...profile.read(), options: value })
+          });
+        },
+        "dead-zone.js": () => {
+          const b = window.__discardInspectorBridge;
+          b.register("Dead Zone.world", () => world, async (value, path) => {
+            b.requireValue(session?.mode === "host" && !hostWorker, "The active host worker/remote host owns this world. Edit the saved slot in storage, then reload the run.");
+            b.requireValue(!value.ended, "Cannot save an ended run.");
+            const copy = JSON.parse(JSON.stringify(value));
+            copy.savedPlayers = copy.savedPlayers || {};
+            copy.effects = []; copy.blood = []; copy.shots = [];
+            b.requireValue(b.equal(b.at(copy, path), b.at(value, path)), "Effects and projectiles are transient, not saved.");
+            b.requireValue(persistSave(value), "Dead Zone could not save this world.");
+            const saved = readSave(session.saveSlot || 1);
+            b.requireValue(b.equal(b.at(saved?.world, path), b.at(value, path)), "Dead Zone save verification failed.");
+            world = value;
+          }, "Saved to the current slot + applied live (non-worker host only)");
+          b.local("Dead Zone.playtimeSeconds", () => totalPlaytime, value => { totalPlaytime = value; }, totalTimeKey, {
+            validate: value => Number.isFinite(value) && value >= 0,
+            encode: String
+          });
+          b.local("Dead Zone.keybinds", () => binds, value => { binds = value; }, "deadzone-keybinds");
+        },
+        "game-time.js": () => {
+          const b = window.__discardInspectorBridge;
+          b.local("Game time.milliseconds", () => totals, value => { totals = value; dirty = false; render(); }, () => owner ? storeKey(owner) : null, {
+            validate: value => Object.values(value).every(number => Number.isFinite(number) && number >= 0)
+          });
+        },
+        "experimental.js": () => {
+          const b = window.__discardInspectorBridge;
+          b.local("Experimental.playtimeMilliseconds", () => times, value => { times = value; }, () => account ? "discard-experimental-time-" + account : null, {
+            validate: value => Object.values(value).every(number => Number.isFinite(number) && number >= 0)
+          });
+          b.live("Experimental.world", () => world, value => { world = value; }, () => role === "solo");
+        },
+        "discard-browser.js": () => {
+          const b = window.__discardInspectorBridge;
+          b.local("Browser.preferences", () => ({ theme: browserTheme }), value => { browserTheme = value.theme; render(); }, settingsKey, {
+            validate: value => ["light", "dark", "system"].includes(value.theme)
+          });
+        },
+        "free-draw.js": () => {
+          const b = window.__discardInspectorBridge;
+          b.live("Free Draw.tools", () => ({ tool, color, size, opacity, fontSize, fontFamily, zoom }), value => {
+            ({ tool, color, size, opacity, fontSize, fontFamily, zoom } = value);
+          });
+        },
+        "rumble.js": () => {
+          const b = window.__discardInspectorBridge;
+          b.local("Rumble.costume", () => costume, value => { costume = value; }, "rr-costume", {
+            validate: value => validStyle(value) === value,
+            encode: String
+          });
+          b.live("Rumble.scores", () => score, value => { score = value; }, () => mode === "solo" || mode === "couch");
+        },
+        "hangman.js": () => {
+          window.__discardInspectorBridge.live("Hangman.round", () => hang, value => { hang = value; }, () => !!hang && hangHost());
+        },
+        "uno.js": () => {
+          window.__discardInspectorBridge.live("Uno.round", () => uno, value => { uno = value; }, () => !!uno && uno.hostId === state?.me?.id);
+        },
+        "party-games.js": () => {
+          window.__discardInspectorBridge.live("Party Games.round", () => partyGame, value => { partyGame = value; }, () => !!partyGame && partyGame.hostId === state?.me?.id);
+        },
+        "garlic.js": () => {
+          window.__discardInspectorBridge.live("Garlic Fone.round", () => game, value => { game = value; }, () => !!game && game.hostId === state?.me?.id);
+        },
+        "app.js": () => {
+          const b = window.__discardInspectorBridge;
+          b.register("Discard.account", () => state, async (value, path, expected) => {
+            b.requireValue(!!state && ownsAccountSession() && !serverMode, "Local account editing only. Server-backed data must use the app's authenticated server actions.");
+            b.requireValue(value?.me?.id === state.me.id && value.me.username === state.me.username &&
+              Array.isArray(value.chats), "Keep the active profile ID, username and chats array intact.");
+            b.requireValue(value.chats.every(chat => state.chats.some(old => old.id === chat.id)) &&
+              value.chats.length === state.chats.length &&
+              new Set(value.chats.map(chat => chat.id)).size === state.chats.length,
+              "Keep unique existing chat IDs; use the app to create or remove chats.");
+            await flushSave();
+            b.requireValue(!saving && !dirty.size, "The app is still saving. Retry after it finishes.");
+            b.requireValue(b.equal(state, expected), "Account state changed while saving. Rescan and retry.");
+            const { chats, ...meta } = value;
+            const puts = { meta };
+            for (const chat of chats) puts["chat:" + chat.id] = chat;
+            await idb.write(puts, []);
+            if (!b.equal(state, expected)) {
+              markDirty("meta");
+              state.chats.forEach(chat => markDirty("chat:" + chat.id));
+              await flushSave();
+              throw new Error("Account changed during the write; the app's latest state was resaved. Rescan and retry.");
+            }
+            const saved = await idb.readAll();
+            b.requireValue(b.equal(saved.meta, meta) && chats.every(chat => b.equal(saved["chat:" + chat.id], chat)), "Account database verification failed.");
+            state = value; currentUser = state.me;
+            try {
+              writeAccounts(readAccounts().map(profile => profile.db === idb.name ? { ...profile, displayName: currentUser.displayName } : profile));
+              applyPreferences(currentUser.preferences);
+              renderProfile();
+              await refreshSnapshot();
+            } catch (error) {
+              throw new Error("Account data was saved and applied, but refreshing the profile/index failed: " + error.message);
+            }
+          }, "Saved to the current local account IndexedDB + applied live");
+          b.register("Discard.playtime", () => {
+            if (!state?.me?.id) return null;
+            try { return JSON.parse(localStorage.getItem("discard-account-playtime-v1-" + state.me.id) || "{}") || {}; } catch { return {}; }
+          }, async (value) => {
+            b.requireValue(!!state?.me?.id && ownsAccountSession(), "Open your profile in this tab first.");
+            const cleaned = {};
+            for (const [name, seconds] of Object.entries(value && typeof value === "object" ? value : {}).slice(0, 80)) {
+              if (/^[a-zA-Z0-9 &:_-]{1,48}$/.test(name) && Number.isFinite(seconds) && seconds >= 0) cleaned[name] = Math.min(315360000, Math.floor(seconds));
+            }
+            b.requireValue(b.equal(cleaned, value), "Use {\"Game name\": wholeSeconds} entries (max 80; names: letters, numbers, spaces, &:_-).");
+            const key = "discard-account-playtime-v1-" + state.me.id;
+            localStorage.setItem(key, JSON.stringify(value));
+            b.requireValue(localStorage.getItem(key) === JSON.stringify(value), "Playtime save verification failed.");
+          }, "Saved to the account playtime record; reopen Home or your profile card to refresh XP, level and achievements");
+        }
+      };
+      // Replaces the stock in-app updater: under this loader, installing an update
+      // document.writes a vanilla page (losing The Menu) and currently fails upstream
+      // version validation. Reloading the loader always pulls the newest main build.
+      const menuUpdateCheck = () => {
+        "use strict";
+        const parts = v => /^\d+\.\d+\.\d+$/.test(v || "") ? v.split(".").map(Number) : null;
+        const newer = (a, b) => {
+          const x = parts(a), y = parts(b);
+          if (!x || !y) return false;
+          for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i];
+          return false;
+        };
+        const current = () => document.documentElement.dataset.discardVersion || "";
+        const style = document.createElement("style");
+        style.textContent = "#menuUpdateNotice{position:fixed;z-index:2147483646;top:12px;right:12px;width:min(340px,calc(100vw - 24px));padding:14px;border:1px solid #5c1111;border-radius:8px;box-shadow:0 0 18px rgba(255,23,23,.35);background:#070707;color:#e8dcdc;font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-align:left}#menuUpdateNotice[hidden]{display:none!important}#menuUpdateNotice h3{margin:0 0 6px;font-size:13px;color:#ff3b3b;letter-spacing:1px}#menuUpdateNotice p{margin:0 0 10px;color:#c98f8f;font-size:11px;line-height:1.5}#menuUpdateNotice .mu-actions{display:flex;gap:8px}#menuUpdateNotice button{flex:1;padding:8px;border:1px solid #5c1111;border-radius:6px;cursor:pointer;font:600 11px ui-monospace,monospace;background:#140808;color:#ffb4b4;text-transform:uppercase}#menuUpdateNotice button.mu-primary{background:#c40f0f;color:#fff;border-color:#ff1f1f}";
+        document.head.append(style);
+        const notice = document.createElement("section");
+        notice.id = "menuUpdateNotice";
+        notice.hidden = true;
+        notice.setAttribute("role", "region");
+        notice.setAttribute("aria-label", "The Menu update");
+        notice.innerHTML = '<h3>THE MENU :: UPDATE DETECTED</h3><p id="muText" role="status"></p><div class="mu-actions"><button type="button" class="mu-primary" id="muReload">Reload + re-arm</button><button type="button" id="muLater">Later</button></div>';
+        (document.body || document.documentElement).append(notice);
+        const text = notice.querySelector("#muText");
+        let shownVersion = null;
+        let snoozedVersion = null;
+        notice.querySelector("#muReload").onclick = () => {
+          try { localStorage.removeItem("discard-loader-cache"); } catch {}
+          location.reload();
+        };
+        notice.querySelector("#muLater").onclick = () => { snoozedVersion = shownVersion; notice.hidden = true; };
+        let checking = false;
+        const check = async (force) => {
+          if (checking) return;
+          checking = true;
+          try {
+            const manifest = await fetchWithTimeout(
+              "https://raw.githubusercontent.com/helpmeid/Discard/main/release.json",
+              {},
+              async response => {
+                if (!response.ok) throw new Error(`release.json (${response.status})`);
+                return response.json();
+              },
+              "release metadata"
+            );
+            if (!manifest || typeof manifest.version !== "string" || !newer(manifest.version, current())) { if (!force) notice.hidden = true; return; }
+            if (!force && manifest.version === snoozedVersion) return;
+            shownVersion = manifest.version;
+            text.textContent = "Discard " + manifest.version + " is live (you run " + current() + "). Reload The Menu to pull the newest build and re-arm all hooks. Current calls or games will be interrupted.";
+            notice.hidden = false;
+          } catch (error) {
+            console.warn("GitHub update check failed:", error);
+          } finally { checking = false; }
+        };
+        setInterval(() => { if (!document.hidden) check(false); }, 60000);
+        window.addEventListener("focus", () => check(false));
+        check(false);
+        const logClose = document.querySelector("#updateLogClose");
+        if (logClose) {
+          const manual = document.createElement("button");
+          manual.type = "button";
+          manual.className = "profile-btn";
+          manual.textContent = "Check for updates (The Menu)";
+          manual.onclick = async () => {
+            manual.disabled = true;
+            snoozedVersion = null;
+            await check(true);
+            manual.textContent = notice.hidden ? "Up to date (" + current() + ")" : "Check for updates (The Menu)";
+            manual.disabled = false;
+          };
+          logClose.before(manual);
+        }
+      };
+      const instrumentDiscard = (name, code) => {
+        if (name === "update-check.js") return "(" + menuUpdateCheck.toString() + ")();";
+        const hook = discardHooks[name];
+        if (!hook) return code;
+        const registration = "\n;try { (" + hook.toString() + ")(); } catch (error) { window.__discardInspectorBridge.issues.push(" +
+          JSON.stringify(name) + " + ': ' + error.message); console.warn('Discard inspector hook failed:', error); }\n";
+        if (["app.js", "hangman.js", "uno.js", "party-games.js", "garlic.js"].includes(name)) return code + registration;
+        if (name === "discard-arcade.js") {
+          const localHooks = [
+            ["    function connectFour() {", `
+      const b = window.__discardInspectorBridge;
+      b.live("Connect 4.local", () => match ? null : ({ slots: slots.slice(), turn }), value => {
+        b.requireValue(!match, "Online board state cannot be edited.");
+        b.requireValue(Array.isArray(value.slots) && value.slots.length === 42 &&
+          value.slots.every(slot => Number.isInteger(slot) && [0, 1, 2].includes(slot)) &&
+          [1, 2].includes(value.turn), "Invalid Connect 4 board.");
+        slots.splice(0, slots.length, ...value.slots);
+        turn = value.turn; result = ""; winning = []; lastDrop = -1;
+        draw();
+      }, () => !match);
+`],
+            ["    function chess() {", `
+      const b = window.__discardInspectorBridge;
+      b.live("Chess.local", () => match ? null : ({ fen: game.fen() }), value => {
+        b.requireValue(!match, "Online board state cannot be edited.");
+        b.requireValue(typeof value.fen === "string" && value.fen.length <= 128, "Invalid chess position.");
+        const test = new window.DiscardChess();
+        b.requireValue(test.load(value.fen) && game.load(value.fen), "Invalid chess position.");
+        selected = null; promotion = null; lastMove = null; premove = null; preselect = null; tactic = "";
+        draw();
+      }, () => !match);
+`],
+            ["    function checkers() {", `
+      const b = window.__discardInspectorBridge;
+      b.live("Checkers.local", () => match ? null : ({ position: position.slice(), turn }), value => {
+        b.requireValue(!match, "Online board state cannot be edited.");
+        b.requireValue(Array.isArray(value.position) && value.position.length === 64 &&
+          value.position.every(piece => Number.isInteger(piece) && [-2, -1, 0, 1, 2].includes(piece)) &&
+          [-1, 1].includes(value.turn), "Invalid Checkers board.");
+        position.splice(0, position.length, ...value.position);
+        turn = value.turn; selected = -1; forced = -1; quietMoves = 0; lastJump = null; previous.clear();
+        draw();
+      }, () => !match);
+`]
+          ];
+          for (const [marker, injection] of localHooks) {
+            const position = code.indexOf(marker);
+            if (position < 0 || position !== code.lastIndexOf(marker)) {
+              code += "\n;window.__discardInspectorBridge.issues.push(" +
+                JSON.stringify("discard-arcade.js: local-game hook marker changed: " + marker.trim()) + ");";
+              continue;
+            }
+            const insertion = position + marker.length;
+            code = code.slice(0, insertion) + injection + code.slice(insertion);
+          }
+        }
+        const nestedMarker = {
+          "brick-toss.js": "    const save = () => { try { localStorage.setItem(key, JSON.stringify(data)); } catch {} };",
+          "discard-arcade.js": "    function catCourtyards() {"
+        }[name];
+        if (nestedMarker && code.includes(nestedMarker) && code.indexOf(nestedMarker) === code.lastIndexOf(nestedMarker)) {
+          const position = code.indexOf(nestedMarker);
+          return code.slice(0, position) + registration + code.slice(position);
+        }
+        if (nestedMarker) return code + "\n;window.__discardInspectorBridge.issues.push(" + JSON.stringify(name + ": nested hook marker changed; use stored data.") + ");";
+        const ending = name === "block-mystery.js" ? "})(window);" : "})();";
+        const position = code.lastIndexOf(ending);
+        if (position < 0 || code.slice(position + ending.length).trim()) {
+          return code + "\n;window.__discardInspectorBridge.issues.push(" + JSON.stringify(name + ": unsupported module boundary; stored data is still available.") + ");";
+        }
+        return code.slice(0, position) + registration + code.slice(position);
+      };
+
+      const inspectorPayload = `
+\x3Cscript>
+(() => {
+  if (window.__customInspectorLoaded) return;
+  window.__customInspectorLoaded = true;
+  const NL = String.fromCharCode(10);
+
+  const host = document.createElement('div');
+  host.id = '__custom-inspector-host';
+  host.style.cssText = 'all: initial; position: fixed; z-index: 2147483647; pointer-events: none; inset: 0;';
+  const shadow = host.attachShadow({ mode: 'open' });
+
+  const css = [
+    '* { box-sizing: border-box; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }',
+    '#panel { pointer-events: auto; position: fixed; bottom: 54px; right: 14px; width: min(720px, calc(100vw - 28px)); height: min(680px, calc(100vh - 80px)); min-width: 300px; min-height: 260px; resize: both; background: #070707; color: #e8dcdc; border: 1px solid #5c1111; border-radius: 6px; box-shadow: 0 0 24px rgba(255, 23, 23, 0.32), 0 12px 32px rgba(0, 0, 0, 0.85); display: none; flex-direction: column; overflow: hidden; font-size: 12px; }',
+    '#panel.open { display: flex; }',
+    '#panel::after { content: ""; position: absolute; inset: 0; z-index: 10; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255, 0, 0, 0.03) 0 1px, transparent 1px 3px); }',
+    '#ascii-logo { margin: 0; padding: 8px 10px 4px; background: #000; border-bottom: 1px solid #3a0d0d; color: #ff1f1f; font-size: 11px; line-height: 1.15; overflow: hidden; white-space: pre; text-shadow: 0 0 7px rgba(255, 31, 31, 0.75); user-select: none; }',
+    '#ascii-logo small { display: block; color: #7a3b3b; font-size: 9px; letter-spacing: 2px; margin-top: 4px; text-shadow: none; }',
+    '#boot { position: absolute; inset: 0; z-index: 5; background: #000; cursor: pointer; }',
+    '#boot[hidden] { display: none; }',
+    '#boot-log { margin: 0; padding: 18px 14px; color: #ff2b2b; font-size: 12px; line-height: 1.8; white-space: pre-wrap; text-shadow: 0 0 8px rgba(255, 43, 43, 0.7); }',
+    '.header { display: flex; align-items: center; gap: 6px; padding: 7px 10px; background: #0d0d0d; border-bottom: 1px solid #3a0d0d; }',
+    '.header button { background: #140808; color: #ffb4b4; border: 1px solid #5c1111; border-radius: 5px; padding: 4px 8px; font-size: 11px; cursor: pointer; }',
+    '#hook-status { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #8a5c5c; font-size: 11px; letter-spacing: 1px; }',
+    '#workspace { display: flex; flex: 1; min-height: 0; overflow: hidden; }',
+    '#navigation { width: 190px; min-width: 155px; display: flex; flex-direction: column; background: #050505; border-right: 1px solid #3a0d0d; min-height: 0; }',
+    '#nav-heading { padding: 9px 10px 6px; color: #ff3b3b; font-size: 10px; letter-spacing: 1.5px; border-bottom: 1px solid #241010; }',
+    '#tab-controls { display: flex; flex-direction: column; gap: 6px; padding: 8px; background: #080808; border-bottom: 1px solid #3a0d0d; }',
+    '#game-search { min-width: 0; width: 100%; padding: 7px; }',
+    '#favorites-filter { width: 100%; background: #140808; color: #ffb4b4; border: 1px solid #5c1111; border-radius: 5px; padding: 6px 8px; cursor: pointer; font-size: 10px; }',
+    '#favorites-filter.active { color: #ffdb70; border-color: #b48b2e; }',
+    '.tabs { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 3px; overflow-y: auto; overflow-x: hidden; padding: 7px; background: #050505; scrollbar-width: thin; scrollbar-color: #5c1111 #080808; }',
+    '.tab { width: 100%; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 5px; padding: 8px 9px; text-align: left; cursor: pointer; color: #9a6b6b; background: #0a0606; border: 1px solid transparent; border-radius: 4px; font-size: 10px; white-space: normal; overflow-wrap: anywhere; text-transform: uppercase; letter-spacing: 0.45px; }',
+    '.tab.active { color: #ff5555; border-color: #7a1717; background: #1a0808; box-shadow: inset 2px 0 #ff1f1f, 0 0 8px rgba(255, 20, 20, .08); }',
+    '.tab-favorite { flex: 0 0 auto; margin-left: auto; padding: 1px 3px; border: 0; background: transparent; color: #8a5c5c; cursor: pointer; font-size: 13px; }',
+    '.tab-favorite.saved { color: #ffdb70; }',
+    '.tab-empty { padding: 9px; color: #8a5c5c; font-size: 10px; }',
+    '.body { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; scrollbar-color: #5c1111 #0a0a0a; }',
+    '@media (max-width: 560px) { #navigation { width: 132px; min-width: 118px; } #nav-heading { padding: 8px 7px 5px; font-size: 9px; } #tab-controls { padding: 6px; } .tabs { padding: 5px; } .tab { padding: 7px 6px; font-size: 9px; } .body { padding: 8px; } }',
+    '@media (max-width: 380px) { #navigation { width: 112px; min-width: 105px; } .tab { font-size: 8px; } }',
+    'label { color: #c98f8f; font-size: 11px; }',
+    'textarea, input, select { width: 100%; background: #020202; color: #ffdede; border: 1px solid #3a0d0d; border-radius: 5px; padding: 6px; font-size: 12px; }',
+    'textarea { min-height: 140px; resize: vertical; font-family: inherit; }',
+    'textarea:focus, input:focus, select:focus { outline: 1px solid #ff1f1f; }',
+    'button { text-transform: uppercase; }',
+    '.btn-primary { background: #c40f0f; color: #fff; border: 1px solid #ff1f1f; border-radius: 5px; padding: 5px 10px; cursor: pointer; font-size: 11px; font-weight: 600; }',
+    '.btn-secondary { background: #140808; color: #ffb4b4; border: 1px solid #5c1111; border-radius: 5px; padding: 5px 10px; cursor: pointer; font-size: 11px; }',
+    'button:disabled { opacity: .5; cursor: default; }',
+    '.cheat-section { border: 1px solid #3a0d0d; border-radius: 6px; padding: 9px; display: flex; flex-direction: column; gap: 7px; background: #0b0505; }',
+    '.section-head { display: flex; align-items: center; gap: 6px; }',
+    '.explore-title { flex: 1; color: #ff5c5c; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; overflow-wrap: anywhere; }',
+    '.root-tag { color: #7a3b3b; font-size: 9px; letter-spacing: 1px; }',
+    '.cheat-status { color: #ffb4b4; font-size: 10px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }',
+    '.cheat-row { display: grid; grid-template-columns: 1fr 1.3fr auto; gap: 6px; align-items: center; }',
+    '.cheat-row input[type="checkbox"] { width: auto; justify-self: start; }',
+    '.cheat-actions { display: flex; flex-wrap: wrap; gap: 5px; }',
+    '.raw-box summary { cursor: pointer; color: #8a5c5c; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; }',
+    '.raw-box textarea { margin-top: 6px; }',
+    '.raw-box .cheat-actions { margin-top: 6px; }',
+    '.diag-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 7px; }',
+    '.diag-stat { border: 1px solid #3a0d0d; border-radius: 5px; padding: 8px; background: #050303; }',
+    '.diag-stat strong { display: block; color: #ff5c5c; font-size: 17px; margin-bottom: 3px; }',
+    '.diag-list { display: flex; flex-direction: column; gap: 5px; }',
+    '.diag-entry { padding: 7px; border: 1px solid #2b1111; border-radius: 4px; overflow-wrap: anywhere; }',
+    '.diag-entry small { display: block; color: #8a5c5c; margin-top: 3px; }',
+    '.settings-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px; border: 1px solid #2b1111; border-radius: 5px; background: #050303; }',
+    '.settings-row strong { display: block; color: #ffd0d0; font-size: 11px; }',
+    '.settings-row small { display: block; color: #8a5c5c; font-size: 10px; margin-top: 3px; line-height: 1.45; }',
+    '.settings-row input { width: 18px; height: 18px; flex: 0 0 auto; accent-color: #c40f0f; }',
+    '.compact-ui .body { gap: 6px; padding: 8px; } .compact-ui .cheat-section { padding: 6px; gap: 5px; } .compact-ui .tab { padding-top: 5px; padding-bottom: 5px; }',
+    '.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: 0.01ms !important; }',
+    '.overview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }',
+    '.overview-card { min-width: 0; border: 1px solid #3a0d0d; border-radius: 6px; padding: 10px; background: linear-gradient(145deg,#100606,#050303); }',
+    '.overview-card strong { display: block; color: #ff6262; font-size: 20px; margin-bottom: 4px; }',
+    '.overview-card span { color: #a87979; font-size: 10px; }',
+    '.game-card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }',
+    '.game-card { display: flex; flex-direction: column; gap: 7px; min-width: 0; padding: 10px; text-align: left; color: #e8caca; background: #0b0505; border: 1px solid #3a0d0d; border-radius: 6px; cursor: pointer; }',
+    '.game-card:hover { border-color: #a32626; background: #160707; }',
+    '.game-card strong { color: #ff6969; font-size: 11px; letter-spacing: .6px; }',
+    '.game-card small { color: #986b6b; font-size: 10px; line-height: 1.4; }',
+    '.availability { display: inline-flex; align-items: center; gap: 5px; color: #a87979; font-size: 9px; text-transform: uppercase; }',
+    '.availability::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #6d4141; }',
+    '.availability.ready::before { background: #65c98a; box-shadow: 0 0 7px #65c98a; }',
+    '.availability.partial::before { background: #d6a84c; }',
+    '.empty-state { padding: 12px; border: 1px dashed #512020; border-radius: 5px; color: #986b6b; font-size: 11px; line-height: 1.6; }',
+    'button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid #ff6666; outline-offset: 2px; }',
+    '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } }',
+    'pre { background: #000; color: #ff6a6a; border: 1px solid #1f0808; padding: 6px; border-radius: 5px; margin: 0; white-space: pre-wrap; word-break: break-all; max-height: 200px; overflow-y: auto; }',
+    '@keyframes menu-glitch { 0% { transform: translate(0, 0) skewX(0deg); } 25% { transform: translate(-1px, 1px) skewX(-4deg); text-shadow: -2px 0 #ff1f1f, 2px 0 #7a0000; } 50% { transform: translate(1px, -1px) skewX(3deg); text-shadow: 2px 0 #ff1f1f, -2px 0 rgba(255, 255, 255, 0.25); } 75% { transform: translate(-1px, 0) skewX(-2deg); } 100% { transform: translate(0, 0) skewX(0deg); } }',
+    'button:hover:not(:disabled), .tab:hover { animation: menu-glitch 0.22s steps(2, end) 1; }',
+    'button:active:not(:disabled) { animation: menu-glitch 0.14s steps(2, end) 2; }',
+    '@keyframes term-reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }',
+    '@keyframes caret-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }',
+    '.term-type { animation: term-reveal 0.4s steps(24, end) 1; }',
+    '.term-type::after { content: "█"; color: #ff1f1f; margin-left: 2px; animation: caret-blink 1s steps(1, end) infinite; }'
+  ].join(NL);
+
+  const LOGO = '╔╦╗╦ ╦╔═╗  ╔╦╗╔═╗╔╗╔╦ ╦' + NL + ' ║ ╠═╣║╣   ║║║║╣ ║║║║ ║' + NL + ' ╩ ╩ ╩╚═╝  ╩ ╩╚═╝╝╚╝╚═╝';
+
+  shadow.innerHTML = '<style>' + css + '</style>'
+    + '<div id="panel">'
+    + '<pre id="ascii-logo">' + LOGO + '<small>:: RED-TEAM BUILD :: HACKERS PACKAGE ::</small></pre>'
+    + '<div id="boot" hidden><pre id="boot-log"></pre></div>'
+    + '<div class="header"><span id="hook-status" role="status">scanning hooks...</span><button id="close-btn" type="button" aria-label="Close The Menu" title="Close (Escape)">✕</button></div>'
+    + '<div id="workspace">'
+    + '<aside id="navigation" aria-label="Main navigation">'
+    + '<div id="nav-heading">MODULES / NAVIGATION</div>'
+    + '<div id="tab-controls"><input id="game-search" type="search" placeholder="Search games / controls..." aria-label="Search tabs"><button id="favorites-filter" type="button" aria-pressed="false">☆ Favorites</button></div>'
+    + '<nav class="tabs" id="tabs" aria-label="Loader tabs"></nav>'
+    + '</aside>'
+    + '<main class="body" id="tab-body"></main>'
+    + '</div>'
+    + '</div>';
+
+  const attach = () => (document.body || document.documentElement).appendChild(host);
+  if (document.body) attach();
+  else window.addEventListener('DOMContentLoaded', attach);
+
+  const $ = (sel) => shadow.querySelector(sel);
+  const panel = $('#panel');
+  const tabsEl = $('#tabs');
+  const bodyEl = $('#tab-body');
+  const hookStatus = $('#hook-status');
+  const searchInput = $('#game-search');
+  const favoritesFilterButton = $('#favorites-filter');
+
+  // ---------- boot sequence ----------
+  const bootEl = $('#boot');
+  const bootLog = $('#boot-log');
+  let bootPlayed = false;
+  let bootTimer = null;
+  const endBoot = () => { clearTimeout(bootTimer); bootEl.hidden = true; };
+  const playBoot = () => {
+    if (bootPlayed) return;
+    bootPlayed = true;
+    const lines = [
+      '> CONNECTING TO THE MENU........... OK',
+      '> LOADING GAME MODULES............',
+      '> CHECKING AVAILABLE HOOKS........',
+      '> PREPARING LOCAL CONTROLS........ OK',
+      '> SESSION READY',
+      '',
+      '> WELCOME TO THE MENU_'
+    ];
+    bootLog.textContent = '';
+    bootEl.hidden = false;
+    let bootIndex = 0;
+    const step = () => {
+      if (bootEl.hidden) return;
+      if (bootIndex >= lines.length) { endBoot(); return; }
+      bootLog.textContent += lines[bootIndex++] + NL;
+      bootTimer = setTimeout(step, bootIndex >= lines.length ? 600 : 160);
+    };
+    step();
+  };
+  bootEl.onclick = endBoot;
+
+  // ---------- terminal typing effect ----------
+  const typeTimes = new WeakMap();
+  const retype = (el) => {
+    const now = Date.now();
+    if (now - (typeTimes.get(el) || 0) < 300) return;
+    typeTimes.set(el, now);
+    el.classList.remove('term-type');
+    void el.offsetWidth;
+    el.classList.add('term-type');
+  };
+  new MutationObserver((mutations) => {
+    for (const mutation of mutations) {
+      const node = mutation.target.nodeType === 1 ? mutation.target : mutation.target.parentElement;
+      const el = node && node.closest && node.closest('.cheat-status, #js-out, #hook-status');
+      if (el) retype(el);
+    }
+  }).observe(panel, { subtree: true, childList: true, characterData: true });
+
+  // ---------- cheat engine core ----------
+  const bridgeOf = () => window.__discardInspectorBridge;
+  const clone = (value) => structuredClone(value);
+  const auditLog = [];
+  const recordAudit = (kind, detail, result = 'OK') => {
+    auditLog.unshift({ time: new Date().toISOString(), kind, detail: String(detail).slice(0, 240), result });
+    if (auditLog.length > 100) auditLog.length = 100;
+  };
+  const at = (value, path) => path.reduce((o, k) => (o == null ? undefined : o[k]), value);
+  const rootGet = (name) => {
+    const b = bridgeOf();
+    const root = b && b.roots.get(name);
+    if (!root) throw new Error('hook offline - reload online with the loader');
+    return root;
+  };
+  const setPath = (obj, path, value) => {
+    let o = obj;
+    for (let i = 0; i < path.length - 1; i++) {
+      o = o[path[i]];
+      if (o == null) throw new Error('missing field: ' + path.slice(0, i + 1).join('.'));
+    }
+    o[path[path.length - 1]] = value;
+  };
+  const mutate = async (rootName, path, fn) => {
+    const root = rootGet(rootName);
+    const current = await root.read();
+    if (current == null) throw new Error('no active state - open the game/profile first');
+    const expected = clone(current);
+    const copy = clone(current);
+    fn(copy);
+    await root.write(copy, path, expected);
+    recordAudit('CHEAT', rootName + (path.length ? ' :: ' + path.join('.') : ' :: full state'));
+  };
+  const writeWhole = async (rootName, value, path) => {
+    const root = rootGet(rootName);
+    const current = await root.read();
+    await root.write(value, path || [], clone(current));
+    recordAudit('RAW WRITE', rootName + ((path || []).length ? ' :: ' + path.join('.') : ' :: full state'));
+  };
+
+  const parseField = (f, input) => {
+    if (f.t === 'bool') return input.checked;
+    if (f.t === 'text') return input.value;
+    if (f.t === 'select') return f.opts[input.selectedIndex].v;
+    const n = Number(input.value);
+    if (!Number.isFinite(n) || input.value.trim() === '') throw new Error('enter a number for ' + f.l);
+    return f.t === 'int' ? Math.floor(n) : n;
+  };
+  const fillField = (f, input, rootValue) => {
+    const v = f.p.length ? at(rootValue, f.p) : rootValue;
+    if (f.t === 'bool') input.checked = !!v;
+    else if (f.t === 'select') {
+      const idx = f.opts.findIndex((o) => o.v === v);
+      input.selectedIndex = idx < 0 ? 0 : idx;
+    } else input.value = v == null ? '' : String(v);
+  };
+
+  const MTD_UNITS = ['67', 'tung', 'shark', 'coffee', 'croc', 'pat', 'banana', 'sigma', 'verity', 'capy', 'bomb', 'cheese', 'chill', 'frog', 'noob', 'doge', 'skibidi', 'cat', 'galaxy', 'ghost', 'tral', 'laser', 'npc', 'sigma2', 'duck', 'matcha', 'chicken', 'pigeon', 'plush', 'drum', 'mango', 'rocket', 'orbit', 'diamond', 'king', 'echo', 'zero'];
+
+  const GAMES = [
+    { id: 'eh', name: 'Event Horizon', sections: [
+      { root: 'Event Horizon.game', title: 'Black hole save', raw: true, fields: [
+        { l: 'Mass', p: ['mass'], t: 'num' },
+        { l: 'Spin', p: ['spin'], t: 'num' },
+        { l: 'Objects eaten', p: ['eaten'], t: 'num' },
+        { l: 'Stage (0-3)', p: ['stage'], t: 'int' },
+        { l: 'Fade (0-1)', p: ['fade'], t: 'num' },
+        { l: 'Endings', p: ['endings'], t: 'int' }
+      ], actions: [
+        { l: 'Mass x10', p: ['mass'], fn: (g) => { g.mass = g.mass * 10; } },
+        { l: 'Mass x1000', p: ['mass'], fn: (g) => { g.mass = g.mass * 1000; } },
+        { l: 'Owned upgrades +10 lvls', p: ['lvl'], fn: (g) => { Object.keys(g.lvl).forEach((k) => { g.lvl[k] = g.lvl[k] + 10; }); } },
+        { l: 'Reset fade', p: ['fade'], fn: (g) => { g.fade = 0; } },
+        { l: '+1M objects eaten', p: ['eaten'], fn: (g) => { g.eaten = g.eaten + 1000000; } }
+      ] },
+      { root: 'Event Horizon.buffs', title: 'Active buffs (live)', raw: true }
+    ] },
+    { id: 'bb', name: 'Block Blast', sections: [
+      { root: 'Block Blast.solo', title: 'Solo run', raw: true, fields: [
+        { l: 'Score', p: ['score'], t: 'int' },
+        { l: 'Combo', p: ['combo'], t: 'int' },
+        { l: 'Misses', p: ['misses'], t: 'int' }
+      ], actions: [
+        { l: 'Clear misses', p: ['misses'], fn: (g) => { g.misses = 0; } },
+        { l: '+100K score', p: ['score'], fn: (g) => { g.score = g.score + 100000; } },
+        { l: 'Perfect run (clear misses + reset combo)', p: ['misses'], fn: (g) => { g.misses = 0; g.combo = 0; } },
+        { l: 'Clear board', p: ['board'], fn: (g) => { g.board = g.board.map(() => ''); } }
+      ] },
+      { root: 'Block Blast.best', title: 'Best score', fields: [
+        { l: 'Best score', p: [], t: 'int' }
+      ] }
+    ] },
+    { id: 'tetris', name: 'Tetris', sections: [
+      { root: 'Tetris.best', title: 'Best score', fields: [
+        { l: 'Best score', p: [], t: 'int' }
+      ] },
+      { root: 'Tetris.run', title: 'Current run (live)', raw: true, fields: [
+        { l: 'Score', p: ['score'], t: 'int' },
+        { l: 'Lines', p: ['lines'], t: 'int' },
+        { l: 'Level', p: ['level'], t: 'int' },
+        { l: 'Paused', p: ['paused'], t: 'bool' }
+      ], actions: [
+        { l: 'Clear board', p: ['board'], fn: (g) => { g.board = g.board.map((row) => row.map(() => '')); } },
+        { l: '+100K score', p: ['score'], fn: (g) => { g.score = g.score + 100000; } },
+        { l: '+10 lines', p: ['lines'], fn: (g) => { g.lines = g.lines + 10; } }
+      ] }
+    ] },
+    { id: 'brick', name: 'Brick Toss', sections: [
+      { root: 'Brick Toss.profile', title: 'Profile', raw: true, fields: [
+        { l: 'Strength', p: ['strength'], t: 'int' },
+        { l: 'Wins', p: ['wins'], t: 'int' },
+        { l: 'Best throw', p: ['best'], t: 'int' },
+        { l: 'Total distance', p: ['total'], t: 'int' },
+        { l: 'Throws', p: ['throws'], t: 'int' }
+      ], actions: [
+        { l: 'Own 999 of every pet', p: ['owned'], fn: (g) => { g.owned = g.owned.map(() => 999); } },
+        { l: '+1M strength', p: ['strength'], fn: (g) => { g.strength = g.strength + 1000000; } },
+        { l: 'Max profile stats', p: ['strength'], fn: (g) => {
+          ['strength', 'wins', 'best', 'total', 'throws'].forEach((field) => { g[field] = 1000000; });
+        } },
+        { l: 'Equip top 3 pets', p: ['equipped'], fn: (g) => { [15, 14, 11].forEach((id) => { if (g.owned[id] < 1) g.owned[id] = 1; }); g.equipped = [15, 14, 11]; } }
+      ] }
+    ] },
+    { id: 'cat', name: 'Cat Courtyards', sections: [
+      { root: 'Cat Courtyards.progress', title: 'Progress', raw: true, fields: [
+        { l: 'Current level', p: ['level'], t: 'int' },
+        { l: 'Unlocked levels', p: ['unlocked'], t: 'int' }
+      ], actions: [
+        { l: '+50 unlocked levels', p: ['unlocked'], fn: (g) => { g.unlocked = g.unlocked + 50; } },
+        { l: '+500 unlocked levels', p: ['unlocked'], fn: (g) => { g.unlocked = g.unlocked + 500; } }
+      ] }
+    ] },
+    { id: 'bm', name: 'Block Mystery', sections: [
+      { root: 'Block Mystery.profile', title: 'Profile', raw: true, fields: [
+        { l: 'Coins', p: ['coins'], t: 'int' },
+        { l: 'Low quality mode', p: ['low'], t: 'bool' }
+      ], actions: [
+        { l: '+100K coins', p: ['coins'], fn: (g) => { g.coins = g.coins + 100000; } },
+        { l: '+1M coins', p: ['coins'], fn: (g) => { g.coins = g.coins + 1000000; } },
+        { l: 'Set coins to 10M', p: ['coins'], fn: (g) => { g.coins = 10000000; } }
+      ] },
+      { root: 'Block Mystery.soloCheats', title: 'Solo match (live)', actions: [
+        { l: 'Reveal murderer', peek: (v) => v ? v.murderer : 'available during an active solo round' },
+        { l: 'Grant weapon', p: ['armed'], fn: (g) => { g.armed = true; } },
+        { l: 'Reset weapon + ability cooldowns', p: ['cooldown'], fn: (g) => {
+          g.cooldown = 0; g.rushCooldown = 0; g.senseCooldown = 0;
+        } }
+      ] },
+      { root: 'Block Mystery.round', title: 'Round snapshot (read only)', raw: true, rawReadOnly: true }
+    ] },
+    { id: 'mtd', name: 'Meme TD', sections: [
+      { root: 'Meme Tower Defense.profile', title: 'Profile', raw: true, fields: [
+        { l: 'Coins', p: ['coins'], t: 'num' },
+        { l: 'XP', p: ['xp'], t: 'num' }
+      ], actions: [
+        { l: '+100K coins', p: ['coins'], fn: (g) => { g.coins = g.coins + 100000; } },
+        { l: '+1M XP', p: ['xp'], fn: (g) => { g.xp = g.xp + 1000000; } },
+        { l: 'Set coins to 1M', p: ['coins'], fn: (g) => { g.coins = 1000000; } },
+        { l: 'Unlock all 37 units', p: ['unlocked'], fn: (g) => { g.unlocked = MTD_UNITS.slice(); } }
+      ] },
+      { root: 'Meme Tower Defense.solo', title: 'Solo run', raw: true, rawPath: ['wave'], fields: [
+        { l: 'Base HP', p: ['base'], t: 'num' },
+        { l: 'Wave', p: ['wave'], t: 'int' }
+      ], actions: [
+        { l: 'Set cash 999,999', p: ['cash'], fn: (g) => { Object.keys(g.cash).forEach((k) => { g.cash[k] = 999999; }); } },
+        { l: 'Restore base to 999 HP', p: ['base'], fn: (g) => { g.base = 999; } },
+        { l: 'Clear enemies', p: ['enemies'], fn: (g) => { g.enemies = []; } },
+        { l: 'Game speed x3', p: ['speed'], fn: (g) => { g.speed = 3; } }
+      ] }
+    ] },
+    { id: 'oak', name: 'Oakhaven', sections: [
+      { root: 'Oakhaven.world', title: 'World checkpoint', raw: true, rawPath: ['chapter'], fields: [
+        { l: 'Crowns (max 1M)', p: ['players', 0, 'gold'], t: 'int' },
+        { l: 'Health (max = maxHp)', p: ['players', 0, 'hp'], t: 'num' },
+        { l: 'XP (max 1M)', p: ['players', 0, 'xp'], t: 'num' },
+        { l: 'Stamina (0-100)', p: ['players', 0, 'stamina'], t: 'num' },
+        { l: 'Arrows (0-4)', p: ['players', 0, 'arrows'], t: 'int' }
+      ], actions: [
+        { l: 'Full heal party', p: ['players', 0, 'hp'], fn: (g) => { g.players.forEach((p) => { p.hp = p.maxHp; }); } },
+        { l: 'Max crowns (1M)', p: ['players', 0, 'gold'], fn: (g) => { g.players[0].gold = 1000000; } },
+        { l: 'Refill stamina + arrows', p: ['players', 0, 'stamina'], fn: (g) => { g.players.forEach((p) => { p.stamina = 100; p.arrows = p.maxArrows; }); } },
+        { l: 'Solo full restore + 1M crowns', p: ['players', 0, 'gold'], fn: (g) => {
+          if (g.players.length !== 1) throw new Error('Solo worlds only; use the existing party actions in group worlds.');
+          const player = g.players[0];
+          player.hp = player.maxHp; player.stamina = 100; player.arrows = player.maxArrows; player.gold = 1000000;
+        } },
+        { l: '+10K crowns', p: ['players', 0, 'gold'], fn: (g) => { g.players[0].gold = Math.min(1000000, g.players[0].gold + 10000); } }
+      ] },
+      { root: 'Oakhaven.options', title: 'Options', raw: true }
+    ] },
+    { id: 'dz', name: 'Dead Zone', sections: [
+      { root: 'Dead Zone.world', title: 'World (local host only)', raw: true, rawPath: ['wave'], fields: [
+        { l: 'Score', p: ['score'], t: 'int' },
+        { l: 'Wave', p: ['wave'], t: 'int' },
+        { l: 'Story stage', p: ['story', 'stage'], t: 'int' }
+      ], actions: [
+        { l: 'Heal everyone', p: ['players'], fn: (g) => { g.players.forEach((p) => { p.hp = 100; }); } },
+        { l: '+100K credits each', p: ['players'], fn: (g) => { g.players.forEach((p) => { p.credits = p.credits + 100000; }); } },
+        { l: 'Solo full restore + supplies', p: ['players'], fn: (g) => {
+          if (g.players.length !== 1) throw new Error('Solo worlds only; use the existing host actions in group worlds.');
+          const player = g.players[0];
+          player.hp = 100; player.stamina = 100; player.exhausted = false;
+          player.ammo = 9999; player.energy = 99;
+          player.medkits = 99; player.mints = 99; player.boards = 99; player.concrete = 99;
+        } },
+        { l: 'Max supplies', p: ['players'], fn: (g) => { g.players.forEach((p) => { p.medkits = 99; p.mints = 99; p.boards = 99; p.concrete = 99; p.ammo = 999; }); } },
+        { l: 'Clear all zombies', p: ['zombies'], fn: (g) => { g.zombies = []; g.remaining = 0; } },
+        { l: 'Invulnerable 60s', p: ['players'], fn: (g) => { g.players.forEach((p) => { p.invuln = 60; }); } },
+        { l: 'Refill stamina', p: ['players'], fn: (g) => { g.players.forEach((p) => { p.stamina = 100; p.exhausted = false; }); } },
+        { l: 'Refill ammo + energy', p: ['players'], fn: (g) => { g.players.forEach((p) => { p.ammo = 9999; p.energy = 99; }); } },
+        { l: 'Reset Sandevistan cooldown', p: ['players'], fn: (g) => { g.players.forEach((p) => { p.sandyReadyAt = 0; }); } }
+      ] },
+      { root: 'Dead Zone.playtimeSeconds', title: 'Playtime', fields: [
+        { l: 'Total seconds', p: [], t: 'num' }
+      ] },
+      { root: 'Dead Zone.keybinds', title: 'Keybinds', raw: true }
+    ] },
+    { id: 'rumble', name: 'Rumble', sections: [
+      { root: 'Rumble.costume', title: 'Costume', fields: [
+        { l: 'Costume', p: [], t: 'select', opts: [
+          { v: 0, n: 'Classic' }, { v: 1, n: 'Bear' }, { v: 2, n: 'Builder' },
+          { v: 3, n: 'Dino' }, { v: 4, n: 'Astronaut' }, { v: 5, n: 'Business' }
+        ] }
+      ] },
+      { root: 'Rumble.scores', title: 'Scores (live, solo/couch)', raw: true, actions: [
+        { l: '+100 wins to local players', p: [], fn: (g) => {
+          Object.keys(g).forEach((id) => { g[id] = (g[id] || 0) + 100; });
+        } }
+      ] }
+    ] },
+    { id: 'garlic', name: 'Garlic Fone', sections: [
+      { root: 'Garlic Fone.round', title: 'Round settings (host only, live)', fields: [
+        { l: 'Write seconds', p: ['settings', 'write'], t: 'int' },
+        { l: 'Draw seconds', p: ['settings', 'draw'], t: 'int' },
+        { l: 'Describe seconds', p: ['settings', 'describe'], t: 'int' },
+        { l: 'Rounds (0 = auto)', p: ['settings', 'rounds'], t: 'int' }
+      ] }
+    ] },
+    { id: 'chess', name: 'Chess', sections: [
+      { root: 'Chess.local', title: 'Local / AI board (live)', raw: true, fields: [
+        { l: 'Position (FEN)', p: ['fen'], t: 'text' }
+      ], actions: [
+        { l: 'Reset board', p: ['fen'], fn: (g) => { g.fen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'; } }
+      ] }
+    ] },
+    { id: 'checkers', name: 'Checkers', sections: [
+      { root: 'Checkers.local', title: 'Local board (live)', raw: true, fields: [
+        { l: 'Turn', p: ['turn'], t: 'select', opts: [
+          { v: 1, n: 'Red' }, { v: -1, n: 'Black' }
+        ] }
+      ], actions: [
+        { l: 'Crown red checkers', p: ['position'], fn: (g) => { g.position = g.position.map(piece => piece > 0 ? 2 : piece); } },
+        { l: 'Remove black checkers', p: ['position'], fn: (g) => { g.position = g.position.map(piece => piece < 0 ? 0 : piece); } },
+        { l: 'Reset board', p: ['position'], fn: (g) => {
+          g.position = Array.from({ length: 64 }, (_, i) => {
+            const row = Math.floor(i / 8);
+            return (row + i % 8) % 2 === 0 ? 0 : row < 3 ? -1 : row > 4 ? 1 : 0;
+          });
+          g.turn = 1;
+        } }
+      ] }
+    ] },
+    { id: 'connect-four', name: 'Connect 4', sections: [
+      { root: 'Connect 4.local', title: 'Local board (live)', raw: true, fields: [
+        { l: 'Turn', p: ['turn'], t: 'select', opts: [
+          { v: 1, n: 'Red' }, { v: 2, n: 'Yellow' }
+        ] }
+      ], actions: [
+        { l: 'Red three-in-a-row setup', p: ['slots'], fn: (g) => {
+          g.slots = Array(42).fill(0); [35, 36, 37].forEach(index => { g.slots[index] = 1; }); g.turn = 1;
+        } },
+        { l: 'Reset board', p: ['slots'], fn: (g) => { g.slots = Array(42).fill(0); g.turn = 1; } }
+      ] }
+    ] },
+    { id: 'experimental', name: 'Experimental Games', sections: [
+      { root: 'Experimental.world', title: 'Solo run (live)', raw: true, fields: [
+        { l: 'Player health', p: ['players', 'p0', 'hp'], t: 'num' },
+        { l: 'Player score', p: ['players', 'p0', 'score'], t: 'num' },
+        { l: 'Run complete', p: ['players', 'p0', 'done'], t: 'bool' }
+      ], actions: [
+        { l: 'Restore health', p: ['players', 'p0', 'hp'], fn: (g) => {
+          const player = g.players.p0; player.hp = Math.max(player.hp, player.maxHp || 100);
+        } },
+        { l: '+100K score', p: ['players', 'p0', 'score'], fn: (g) => { g.players.p0.score += 100000; } },
+        { l: 'Resume completed run', p: ['players', 'p0', 'done'], fn: (g) => { g.players.p0.done = false; } }
+      ] }
+    ] },
+    { id: 'shifting-worlds', name: 'Shifting Worlds', sections: [
+      { root: 'Shifting Worlds.solo', title: 'Solo vehicle (live)', raw: true, fields: [
+        { l: 'Health', p: ['hp'], t: 'num' },
+        { l: 'Transformed', p: ['form'], t: 'bool' },
+        { l: 'Vehicle', p: ['config', 'type'], t: 'select', opts: [
+          { v: 'Car', n: 'Car' }, { v: 'Plane', n: 'Plane' },
+          { v: 'Helicopter', n: 'Helicopter' }, { v: 'Boat', n: 'Boat' }
+        ] },
+        { l: 'Weapon', p: ['config', 'weapon'], t: 'select', opts: [
+          { v: 'Pulse cannon', n: 'Pulse cannon' }, { v: 'Scatter blaster', n: 'Scatter blaster' },
+          { v: 'Rail cannon', n: 'Rail cannon' }
+        ] }
+      ], actions: [
+        { l: 'Repair vehicle', p: ['hp'], fn: (g) => { g.hp = 100; } },
+        { l: 'Transform', p: ['form'], fn: (g) => { g.form = !g.form; } },
+        { l: 'Teleport to spawn', p: ['position'], fn: (g) => { g.position = { x: 0, y: 0, z: 100 }; } },
+        { l: 'Unlock rail cannon', p: ['config', 'weapon'], fn: (g) => { g.config.weapon = 'Rail cannon'; } }
+      ] }
+    ] },
+    { id: 'apex-collision', name: 'Apex Collision', sections: [
+      { root: 'Apex Collision.solo', title: 'Solo garage / vehicle (live)', raw: true, fields: [
+        { l: 'Cash', p: ['cash'], t: 'int' },
+        { l: 'Wins', p: ['wins'], t: 'int' },
+        { l: 'Races', p: ['races'], t: 'int' }
+      ], actions: [
+        { l: '+$100K cash', p: ['cash'], fn: (g) => { g.cash += 100000; } },
+        { l: 'Unlock every car', p: ['owned'], fn: (g) => { g.owned = Array.from({ length: g.carCount }, (_, index) => index); } },
+        { l: 'Repair active car', p: ['vehicle'], fn: (g) => {
+          if (!g.vehicle) throw new Error('Start a solo race before repairing the active car.');
+          g.vehicle.hp = 100; g.vehicle.engine = 100; g.vehicle.wheel = 0; g.vehicle.dent = [0, 0, 0, 0];
+        } }
+      ] }
+    ] },
+    { id: 'free-draw', name: 'Free Draw', sections: [
+      { root: 'Free Draw.tools', title: 'Drawing tools (live)', raw: true, fields: [
+        { l: 'Brush size', p: ['size'], t: 'num' },
+        { l: 'Opacity', p: ['opacity'], t: 'num' },
+        { l: 'Zoom', p: ['zoom'], t: 'num' },
+        { l: 'Color', p: ['color'], t: 'text' }
+      ], actions: [
+        { l: 'Large brush', p: ['size'], fn: (g) => { g.size = 48; } },
+        { l: 'Reset zoom', p: ['zoom'], fn: (g) => { g.zoom = 1; } }
+      ] }
+    ] },
+    { id: 'party', name: 'Party Games', sections: [
+      { root: 'Hangman.round', title: 'Hangman (live)', raw: true, actions: [
+        { l: 'Reveal word', peek: (v) => v ? String(v.secret || v.myWord || v.word || 'word not synced to this client yet') : 'no active round' }
+      ] },
+      { root: 'Uno.round', title: 'Uno (live)', raw: true, actions: [
+        { l: 'Peek all hands', peek: (v) => {
+          if (!v || !v.hands) return 'no active round';
+          const rows = Object.entries(v.hands).map((e) => e[0].slice(0, 12) + ': ' + (Array.isArray(e[1]) ? e[1].join(' ') : '?'));
+          return rows.length ? rows.join('   |   ') : 'hands not dealt yet';
+        } }
+      ] },
+      { root: 'Party Games.round', title: 'Party round (host only, live)', raw: true }
+    ] },
+    { id: 'account', name: 'Account', sections: [
+      { root: 'Discard.account', title: 'Local account', raw: true, fields: [
+        { l: 'Display name', p: ['me', 'displayName'], t: 'text' }
+      ] },
+      { root: 'Discard.playtime', title: 'XP, level + achievements', raw: true, actions: [
+        { l: 'Unlock all 9 achievements + level 100', p: [], fn: (g) => {
+          ['Event Horizon', 'Block Blast', 'Tetris', 'Brick Toss', 'Cat Courtyards', 'Block Mystery', 'Meme Tower Defense', 'Oakhaven', 'Dead Zone', 'Rumble'].forEach((name) => {
+            if (!Number.isFinite(g[name]) || g[name] < 30000) g[name] = 30000;
+          });
+        } },
+        { l: 'Reset grind history', p: [], fn: (g) => { Object.keys(g).forEach((k) => { delete g[k]; }); } }
+      ] }
+    ] },
+    { id: 'misc', name: 'Misc', sections: [
+      { root: 'Browser.preferences', title: 'Browser theme', fields: [
+        { l: 'Theme', p: ['theme'], t: 'select', opts: [
+          { v: 'light', n: 'Light' }, { v: 'dark', n: 'Dark' }, { v: 'system', n: 'System' }
+        ] }
+      ] },
+      { root: 'Game time.milliseconds', title: 'Game time totals', raw: true },
+      { root: 'Experimental.playtimeMilliseconds', title: 'Experimental playtime', raw: true },
+      { root: 'Experimental.world', title: 'Experimental world (live, solo)', raw: true },
+      { root: 'Free Draw.tools', title: 'Free Draw tools (live)', raw: true, fields: [
+        { l: 'Brush size', p: ['size'], t: 'num' },
+        { l: 'Opacity', p: ['opacity'], t: 'num' },
+        { l: 'Zoom', p: ['zoom'], t: 'num' }
+      ] }
+    ] }
+  ];
+
+  // ---------- rendering ----------
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  };
+
+  const updateHookStatus = () => {
+    const b = bridgeOf();
+    if (!b) { hookStatus.textContent = 'HOOKS OFFLINE :: reload online with the loader'; return; }
+    const issues = b.issues.length ? ' :: ' + b.issues.length + ' hook warning(s)' : '';
+    hookStatus.textContent = b.roots.size + ' HOOKS REGISTERED' + issues;
+    hookStatus.title = b.issues.join(NL);
+  };
+
+  const renderSection = (section) => {
+    const wrap = el('div', 'cheat-section');
+    const head = el('div', 'section-head');
+    const title = el('div', 'explore-title', section.title);
+    const tag = el('span', 'root-tag', '[' + section.root + ']');
+    const syncBtn = el('button', 'btn-secondary', 'Sync');
+    head.append(title, tag, syncBtn);
+    const status = el('div', 'cheat-status', 'syncing...');
+    wrap.append(head, status);
+
+    const inputs = [];
+    const sync = async () => {
+      try {
+        const root = rootGet(section.root);
+        const value = await root.read();
+        inputs.forEach((pair) => fillField(pair[0], pair[1], value));
+        if (value == null) status.textContent = 'ARMED :: no active state - open this game/profile, then press SYNC';
+        else status.textContent = 'ONLINE :: ' + (root.mode || 'live');
+      } catch (error) {
+        status.textContent = 'OFFLINE :: ' + error.message;
+      }
+    };
+    syncBtn.onclick = sync;
+
+    (section.fields || []).forEach((f) => {
+      const row = el('div', 'cheat-row');
+      const lab = el('label', '', f.l);
+      let input;
+      if (f.t === 'bool') {
+        input = document.createElement('input');
+        input.type = 'checkbox';
+      } else if (f.t === 'select') {
+        input = document.createElement('select');
+        f.opts.forEach((o) => {
+          const op = document.createElement('option');
+          op.textContent = o.n;
+          input.appendChild(op);
+        });
+      } else {
+        input = document.createElement('input');
+        input.type = 'text';
+        input.spellcheck = false;
+      }
+      input.setAttribute('aria-label', f.l);
+      const btn = el('button', 'btn-primary', 'Set');
+      btn.onclick = async () => {
+        btn.disabled = true;
+        try {
+          const parsed = parseField(f, input);
+          if (f.p.length) await mutate(section.root, f.p, (c) => setPath(c, f.p, parsed));
+          else await writeWhole(section.root, parsed, []);
+          await sync();
+          status.textContent = 'INJECTED :: ' + f.l;
+        } catch (error) {
+          recordAudit('FAILED', section.root + ' :: ' + f.l, error.message);
+          status.textContent = 'FAILED :: ' + error.message;
+        } finally {
+          btn.disabled = false;
+        }
+      };
+      row.append(lab, input, btn);
+      wrap.appendChild(row);
+      inputs.push([f, input]);
+    });
+
+    if (section.actions && section.actions.length) {
+      const bar = el('div', 'cheat-actions');
+      section.actions.forEach((a) => {
+        const b = el('button', 'btn-secondary', a.l);
+        b.onclick = async () => {
+          b.disabled = true;
+          try {
+            if (a.peek) {
+              const value = await rootGet(section.root).read();
+              status.textContent = 'PEEK :: ' + a.peek(value);
+            } else {
+              await mutate(section.root, a.p || [], a.fn);
+              await sync();
+              status.textContent = 'EXECUTED :: ' + a.l;
+            }
+          } catch (error) {
+            recordAudit('FAILED', section.root + ' :: ' + a.l, error.message);
+            status.textContent = 'FAILED :: ' + error.message;
+          } finally {
+            b.disabled = false;
+          }
+        };
+        bar.appendChild(b);
+      });
+      wrap.appendChild(bar);
+    }
+
+    if (section.raw) {
+      const det = el('details', 'raw-box');
+      const sum = el('summary', '', 'Raw state (JSON)');
+      const rawArea = document.createElement('textarea');
+      rawArea.spellcheck = false;
+      rawArea.setAttribute('aria-label', 'Raw ' + section.root + ' JSON');
+      const bar = el('div', 'cheat-actions');
+      const readBtn = el('button', 'btn-secondary', 'Read');
+      const injBtn = el('button', 'btn-primary', 'Inject raw');
+      readBtn.onclick = async () => {
+        try {
+          const value = await rootGet(section.root).read();
+          rawArea.value = JSON.stringify(value, null, 2) || '';
+          status.textContent = value == null ? 'ARMED :: no active state to read yet' : 'RAW READ OK';
+        } catch (error) {
+          status.textContent = 'FAILED :: ' + error.message;
+        }
+      };
+      injBtn.onclick = async () => {
+        injBtn.disabled = true;
+        try {
+          const value = JSON.parse(rawArea.value);
+          await writeWhole(section.root, value, section.rawPath || []);
+          await sync();
+          status.textContent = 'RAW INJECTED';
+        } catch (error) {
+          status.textContent = 'FAILED :: ' + error.message;
+        } finally {
+          injBtn.disabled = false;
+        }
+      };
+      bar.appendChild(readBtn);
+      if (!section.rawReadOnly) bar.appendChild(injBtn);
+      det.append(sum, rawArea, bar);
+      wrap.appendChild(det);
+    }
+
+    void sync();
+    return wrap;
+  };
+
+  // ---------- page input tool ----------
+  const tool = {
+    mode: 'click', clickTarget: 'fixed', interval: 200, point: null, cursor: null, key: null, bind: null,
+    capture: null, picking: false, running: false, timer: null, release: null,
+    releaseTimer: null, status: 'Choose a target and a toggle key.'
+  };
+  const RECENT_JOIN_CODE_KEY = 'discard-menu-recent-join-code-v1';
+  let recentJoinCode = null;
+  let preferredJoinCodeInput = null;
+  try {
+    recentJoinCode = localStorage.getItem(RECENT_JOIN_CODE_KEY) || null;
+  } catch (error) {
+    console.warn('The Menu: could not read the recent join code.', error);
+  }
+  const isJoinCodeInput = (node) => {
+    if (!(node instanceof HTMLInputElement || node instanceof HTMLTextAreaElement) ||
+        node.type === 'hidden' || node.disabled || node.readOnly || host.contains(node)) return false;
+    const hint = [node.id, node.name, node.placeholder, node.getAttribute('aria-label'), node.title]
+      .filter(Boolean).join(' ');
+    return /code|room|lobby/i.test(hint);
+  };
+  const isVisibleJoinCodeInput = (node) => isJoinCodeInput(node) &&
+    node.getClientRects().length > 0 && getComputedStyle(node).visibility !== 'hidden';
+  const codeInputsWithin = (root) => root ? [...root.querySelectorAll('input, textarea')].filter(isVisibleJoinCodeInput) : [];
+  const findJoinCodeInput = (action, form) => {
+    if (form) {
+      const inForm = codeInputsWithin(form);
+      if (inForm.length) return inForm[0];
+    }
+    let parent = action?.parentElement;
+    for (let depth = 0; parent && parent !== document.body && depth < 8; depth++, parent = parent.parentElement) {
+      const nearby = codeInputsWithin(parent);
+      if (nearby.length) return nearby[0];
+    }
+    const visible = codeInputsWithin(document);
+    if (preferredJoinCodeInput && visible.includes(preferredJoinCodeInput)) return preferredJoinCodeInput;
+    return visible.length === 1 ? visible[0] : null;
+  };
+  const isJoinAction = (node) => {
+    if (!node) return false;
+    const text = [node.textContent, node.id, node.getAttribute('aria-label'), node.title]
+      .filter(Boolean).join(' ');
+    return /\bjoin\b/i.test(text);
+  };
+  const saveJoinCodeFromAction = (action, form) => {
+    if (!isJoinAction(action)) return;
+    const input = findJoinCodeInput(action, form);
+    const code = input?.value.trim();
+    if (!code) return;
+    recentJoinCode = code;
+    preferredJoinCodeInput = input;
+    try {
+      localStorage.setItem(RECENT_JOIN_CODE_KEY, code);
+    } catch (error) {
+      console.warn('The Menu: could not save the recent join code.', error);
+    }
+  };
+  document.addEventListener('focusin', (event) => {
+    if (isJoinCodeInput(event.target) && !host.contains(event.target))
+      preferredJoinCodeInput = event.target;
+  }, true);
+  document.addEventListener('click', (event) => {
+    if (!event.isTrusted || event.composedPath().includes(host)) return;
+    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+    const action = target?.closest('button, input[type="submit"], [role="button"]');
+    if (action) saveJoinCodeFromAction(action, action.closest('form'));
+  }, true);
+  document.addEventListener('submit', (event) => {
+    if (!event.isTrusted || event.composedPath().includes(host)) return;
+    const form = event.target;
+    const submitter = event.submitter ||
+      [...form.querySelectorAll('button, input[type="submit"], [role="button"]')].find(isJoinAction);
+    saveJoinCodeFromAction(submitter, form);
+  }, true);
+  let toolStatus = null;
+  const reportTool = (message) => {
+    if (tool.status === message) return;
+    tool.status = message;
+    if (toolStatus && toolStatus.isConnected) toolStatus.textContent = message;
+  };
+  const keyName = (key) => key ? key.key + ' (' + key.code + ')' : 'Not set';
+  const stopTool = (message) => {
+    clearInterval(tool.timer);
+    clearTimeout(tool.releaseTimer);
+    tool.timer = null;
+    tool.releaseTimer = null;
+    if (tool.release) tool.release();
+    tool.release = null;
+    tool.running = false;
+    reportTool(message || 'Stopped.');
+  };
+  const recordCursor = (event) => {
+    if (event.isTrusted) tool.cursor = { x: event.clientX, y: event.clientY };
+  };
+  document.addEventListener('pointermove', recordCursor, true);
+  document.addEventListener('pointerdown', recordCursor, true);
+  window.addEventListener('mouseout', (event) => {
+    if (event.isTrusted && !event.relatedTarget) tool.cursor = null;
+  });
+  const targetAtPoint = (point) => {
+    if (!point || point.x < 0 || point.y < 0 || point.x >= innerWidth || point.y >= innerHeight)
+      throw new Error('Click position is outside the viewport. Pick it again.');
+    const target = document.elementFromPoint(point.x, point.y);
+    if (!target || target === host || host.contains(target))
+      throw new Error('Click position is covered by The Menu. Close or move it and try again.');
+    if (target.tagName !== 'IFRAME') return { target, point };
+    let frameDocument;
+    try {
+      frameDocument = target.contentDocument;
+    } catch {
+      throw new Error('Clicks inside cross-origin frames are not supported.');
+    }
+    if (!frameDocument) throw new Error('This frame is not accessible.');
+    const rect = target.getBoundingClientRect();
+    const framePoint = { x: point.x - rect.left, y: point.y - rect.top };
+    const frameTarget = frameDocument.elementFromPoint(framePoint.x, framePoint.y);
+    if (!frameTarget) throw new Error('No target found inside this frame.');
+    return { target: frameTarget, point: framePoint, frameDocument, frameWindow: target.contentWindow };
+  };
+  const keyboardTarget = () => {
+    const active = document.activeElement;
+    if (active && active.tagName === 'IFRAME') {
+      try {
+        const frameDocument = active.contentDocument;
+        if (frameDocument) return {
+          target: frameDocument.activeElement || frameDocument.body || frameDocument.documentElement,
+          document: frameDocument,
+          view: active.contentWindow
+        };
+      } catch {}
+    }
+    if (active && active.tagName === 'CANVAS') return { target: active, document, view: window };
+    return { target: document.body || document.documentElement, document, view: window };
+  };
+  const runningToolMessage = () => 'RUNNING :: ' +
+    (tool.bind ? 'press ' + keyName(tool.bind) + ' to stop.' : 'use Start / stop to stop.') +
+    ' DOM events are sent to the app/canvas.';
+  const pulseTool = () => {
+    try {
+      if (tool.mode === 'click') {
+        const point = tool.clickTarget === 'cursor' ? tool.cursor : tool.point;
+        if (tool.clickTarget === 'cursor' && (!point || document.elementFromPoint(point.x, point.y) === host)) {
+          reportTool('PAUSED :: move the mouse over the app to click.');
+          return;
+        }
+        const resolved = targetAtPoint(point);
+        const target = resolved.target;
+        const dispatchPoint = resolved.point;
+        const view = resolved.frameWindow || window;
+        reportTool(runningToolMessage());
+        const options = { bubbles: true, cancelable: true, composed: true, view,
+          clientX: dispatchPoint.x, clientY: dispatchPoint.y, button: 0,
+          screenX: dispatchPoint.x, screenY: dispatchPoint.y };
+        const mouse = (type, buttons) => target.dispatchEvent(new MouseEvent(type, { ...options, buttons }));
+        const pointer = (type, buttons) => target.dispatchEvent(new PointerEvent(type, {
+          ...options, buttons, pointerId: 1, pointerType: 'mouse', isPrimary: true
+        }));
+        pointer('pointermove', 0); mouse('mousemove', 0);
+        pointer('pointerdown', 1); mouse('mousedown', 1);
+        try {
+          if (typeof TouchEvent !== 'undefined') {
+            const touch = new Touch({
+              identifier: 1, target, clientX: dispatchPoint.x, clientY: dispatchPoint.y,
+              pageX: dispatchPoint.x, pageY: dispatchPoint.y
+            });
+            target.dispatchEvent(new TouchEvent('touchstart', {
+              bubbles: true, cancelable: true, composed: true,
+              touches: [touch], targetTouches: [touch], changedTouches: [touch]
+            }));
+          }
+        } catch {}
+        tool.release = () => {
+          pointer('pointerup', 0); mouse('mouseup', 0); mouse('click', 0);
+          try {
+            if (typeof TouchEvent !== 'undefined') {
+              target.dispatchEvent(new TouchEvent('touchend', {
+                bubbles: true, cancelable: true, composed: true,
+                touches: [], targetTouches: [], changedTouches: []
+              }));
+            }
+          } catch {}
+        };
+      } else {
+        const context = keyboardTarget();
+        const key = tool.key;
+        const options = {
+          bubbles: true, cancelable: true, composed: true, view: context.view,
+          key: key.key, code: key.code, location: key.location,
+          keyCode: key.keyCode, which: key.keyCode,
+          altKey: false, ctrlKey: false, metaKey: false, shiftKey: false,
+          repeat: tool.mode === 'key'
+        };
+        context.target.dispatchEvent(new KeyboardEvent('keydown', options));
+        if (key.key.length === 1) {
+          context.target.dispatchEvent(new KeyboardEvent('keypress', {
+            ...options,
+            charCode: key.key.charCodeAt(0),
+            keyCode: key.key.charCodeAt(0),
+            which: key.key.charCodeAt(0)
+          }));
+        }
+        tool.release = () => context.target.dispatchEvent(new KeyboardEvent('keyup', {
+          ...options, repeat: false
+        }));
+      }
+      if (tool.mode !== 'hold') {
+        tool.releaseTimer = setTimeout(() => {
+          if (tool.release) tool.release();
+          tool.release = null;
+          tool.releaseTimer = null;
+        }, 40);
+      }
+    } catch (error) {
+      stopTool('STOPPED :: ' + error.message);
+    }
+  };
+  const startTool = () => {
+    if (tool.mode === 'click' && tool.clickTarget === 'fixed' && !tool.point) return reportTool('Choose a click position first.');
+    if (tool.mode !== 'click' && !tool.key) return reportTool('Choose a key to simulate first.');
+    if (tool.mode !== 'click' && tool.bind && tool.key.code === tool.bind.code)
+      return reportTool('The simulated key and toggle key must be different.');
+    if (tool.mode !== 'hold' && (!Number.isInteger(tool.interval) || tool.interval < 100 || tool.interval > 60000))
+      return reportTool('Interval must be a whole number from 100 to 60000 ms.');
+    if (tool.mode === 'click' && tool.clickTarget === 'fixed') {
+      try { targetAtPoint(tool.point); } catch (error) { return reportTool('Cannot start :: ' + error.message); }
+    }
+    tool.running = true;
+    reportTool(runningToolMessage());
+    pulseTool();
+    if (tool.running && tool.mode !== 'hold') tool.timer = setInterval(pulseTool, tool.interval);
+  };
+  const toggleTool = () => tool.running ? stopTool() : startTool();
+  const cancelToolCapture = () => { tool.capture = null; tool.picking = false; };
+  let suppressPickClick = false;
+  document.addEventListener('pointerdown', (event) => {
+    if (!tool.picking || !event.isTrusted || event.button !== 0 || event.composedPath().includes(host)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    tool.picking = false;
+    suppressPickClick = true;
+    setTimeout(() => { suppressPickClick = false; }, 1000);
+    if (event.target.tagName === 'IFRAME') {
+      try {
+        const rect = event.target.getBoundingClientRect();
+        const frameDocument = event.target.contentDocument;
+        if (!frameDocument) throw new Error('Frame is not accessible.');
+        const framePoint = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+        if (!frameDocument.elementFromPoint(framePoint.x, framePoint.y))
+          throw new Error('No target found inside this frame.');
+        tool.point = { x: event.clientX, y: event.clientY };
+        reportTool('Click position set to ' + tool.point.x + ', ' + tool.point.y + ' (frame).');
+      } catch (error) {
+        reportTool(error.message + ' Choose a position on the Discard page.');
+      }
+    } else {
+      tool.point = { x: event.clientX, y: event.clientY };
+      reportTool('Click position set to ' + tool.point.x + ', ' + tool.point.y + '.');
+    }
+    if (active === 'tools') renderBody();
+  }, true);
+  for (const type of ['mousedown', 'pointerup', 'mouseup', 'click']) {
+    document.addEventListener(type, (event) => {
+      if (!suppressPickClick || !event.isTrusted) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (type === 'click') suppressPickClick = false;
+    }, true);
+  }
+  window.addEventListener('blur', () => {
+    cancelToolCapture();
+    if (tool.running) stopTool('Stopped because the page lost focus.');
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && tool.running) stopTool('Stopped because the page was hidden.');
+  });
+
+  const monitor = { pointer: 'Move the pointer over the page.', key: 'Press a key to inspect it.' };
+  let monitorPointer = null, monitorKey = null;
+  document.addEventListener('pointermove', (event) => {
+    if (!event.isTrusted || active !== 'tools' || !panel.classList.contains('open')) return;
+    monitor.pointer = 'Pointer: ' + event.clientX + ', ' + event.clientY;
+    if (monitorPointer && monitorPointer.isConnected) monitorPointer.textContent = monitor.pointer;
+  }, true);
+  document.addEventListener('keydown', (event) => {
+    if (!event.isTrusted || active !== 'tools' || !panel.classList.contains('open')) return;
+    if (event.composedPath().some(node => node.matches?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])'))) return;
+    monitor.key = 'Last key: ' + event.key + ' (' + event.code + ')';
+    if (monitorKey && monitorKey.isConnected) monitorKey.textContent = monitor.key;
+  }, true);
+
+  const renderTools = () => {
+    const wrap = el('div', 'cheat-section');
+    wrap.appendChild(el('div', 'explore-title', 'Auto input'));
+    wrap.appendChild(el('div', 'cheat-status', 'Targets DOM elements, canvas games, and same-origin frames. Sends pointer and keyboard events through the page and stops on window blur or visibility loss.'));
+    toolStatus = el('div', 'cheat-status', tool.status);
+    toolStatus.setAttribute('role', 'status');
+    wrap.appendChild(toolStatus);
+    const modeRow = el('div', 'cheat-row');
+    const mode = document.createElement('select');
+    mode.setAttribute('aria-label', 'Input mode');
+    [['click', 'Click position'], ['key', 'Repeat key'], ['hold', 'Hold key']].forEach((item) => {
+      const option = el('option', '', item[1]);
+      option.value = item[0];
+      mode.appendChild(option);
+    });
+    mode.value = tool.mode;
+    mode.onchange = () => {
+      if (tool.running) stopTool('Stopped after changing input mode.');
+      cancelToolCapture(); tool.mode = mode.value; renderBody();
+    };
+    modeRow.append(el('label', '', 'Mode'), mode);
+    wrap.appendChild(modeRow);
+    if (tool.mode === 'click') {
+      const clickRow = el('div', 'cheat-row');
+      const clickTarget = document.createElement('select');
+      clickTarget.setAttribute('aria-label', 'Click location mode');
+      [['fixed', 'Fixed position'], ['cursor', 'Follow mouse']].forEach((item) => {
+        const option = el('option', '', item[1]);
+        option.value = item[0];
+        clickTarget.appendChild(option);
+      });
+      clickTarget.value = tool.clickTarget;
+      clickTarget.onchange = () => {
+        if (tool.running) stopTool('Stopped after changing click location mode.');
+        cancelToolCapture(); tool.clickTarget = clickTarget.value; renderBody();
+      };
+      clickRow.append(el('label', '', 'Click location'), clickTarget);
+      wrap.appendChild(clickRow);
+    }
+    const targetRow = el('div', 'cheat-actions');
+    const choose = el('button', 'btn-secondary', tool.mode === 'click' ? 'Choose click position' : 'Choose simulated key');
+    choose.onclick = () => {
+      if (tool.running) stopTool('Stopped to change the target.');
+      cancelToolCapture();
+      if (tool.mode === 'click') {
+        tool.picking = true;
+        reportTool('Click a position on the page. That click will not reach the game.');
+      } else {
+        tool.capture = 'key';
+        reportTool('Press the key to simulate (Escape cancels).');
+      }
+    };
+    const targetLabel = tool.mode === 'click'
+      ? (tool.clickTarget === 'cursor' ? 'Clicks follow the mouse over the app.' :
+        (tool.point ? 'Position: ' + tool.point.x + ', ' + tool.point.y : 'Position: not set'))
+      : 'Simulated key: ' + keyName(tool.key);
+    if (tool.mode !== 'click' || tool.clickTarget === 'fixed') targetRow.appendChild(choose);
+    targetRow.appendChild(el('span', 'cheat-status', targetLabel));
+    wrap.appendChild(targetRow);
+    const intervalRow = el('div', 'cheat-row');
+    const interval = document.createElement('input');
+    interval.type = 'number'; interval.min = '100'; interval.max = '60000'; interval.step = '1';
+    interval.value = String(tool.interval);
+    interval.disabled = tool.mode === 'hold';
+    interval.setAttribute('aria-label', 'Interval in milliseconds');
+    interval.oninput = () => {
+      if (tool.running) stopTool('Stopped after changing the interval.');
+      tool.interval = Number(interval.value);
+    };
+    intervalRow.append(el('label', '', 'Interval (ms)'), interval);
+    wrap.appendChild(intervalRow);
+    const actions = el('div', 'cheat-actions');
+    const toggle = el('button', 'btn-primary', 'Start / stop');
+    toggle.onclick = toggleTool;
+    const bind = el('button', 'btn-secondary', 'Toggle key: ' + keyName(tool.bind));
+    bind.onclick = () => {
+      if (tool.running) stopTool('Stopped to change the toggle key.');
+      cancelToolCapture(); tool.capture = 'bind';
+      reportTool('Press a toggle key (Escape cancels).');
+    };
+    actions.append(toggle, bind);
+    wrap.appendChild(actions);
+    bodyEl.appendChild(wrap);
+
+    const inspect = el('div', 'cheat-section');
+    inspect.appendChild(el('div', 'explore-title', 'Input monitor'));
+    inspect.appendChild(el('div', 'cheat-status', 'Shows physical pointer coordinates and the last key pressed while Tools is open.'));
+    monitorPointer = el('div', 'cheat-status', monitor.pointer);
+    monitorKey = el('div', 'cheat-status', monitor.key);
+    inspect.append(monitorPointer, monitorKey);
+    bodyEl.appendChild(inspect);
+  };
+
+  const FAVORITES_KEY = 'discard-menu-favorites-v1';
+  const QUICK_JAVAS_KEY = 'discard-menu-quickjava-v1';
+  const readStoredArray = (key, valid, limit) => {
+    let values;
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw === null) return [];
+      values = JSON.parse(raw);
+    } catch (error) {
+      console.warn('The Menu: could not read saved preferences for', key, error);
+      return [];
+    }
+    if (!Array.isArray(values)) {
+      console.warn('The Menu: saved preferences have an invalid format for', key);
+      return [];
+    }
+    const accepted = values.filter(valid).slice(0, limit);
+    if (accepted.length !== values.length)
+      console.warn('The Menu: ignored invalid or excess saved entries for', key);
+    return accepted;
+  };
+  const writeStoredArray = (key, values) => {
+    try {
+      localStorage.setItem(key, JSON.stringify(values));
+      return true;
+    } catch (error) {
+      console.warn('The Menu: could not save preferences for', key, error);
+      return false;
+    }
+  };
+  const favoriteGames = new Set(readStoredArray(
+    FAVORITES_KEY, id => GAMES.some(game => game.id === id), GAMES.length
+  ));
+  const quickJavas = readStoredArray(
+    QUICK_JAVAS_KEY,
+    item => item && typeof item.title === 'string' && item.title.trim().length > 0 &&
+      item.title.length <= 80 && typeof item.code === 'string' && item.code.length <= 20000,
+    50
+  );
+  const SETTINGS_KEY = 'discard-menu-settings-v1';
+  const DEFAULT_SETTINGS = Object.freeze({ compactMode: false, reduceMotion: false, confirmConsole: true });
+  const readSettings = () => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+      return {
+        compactMode: typeof raw.compactMode === 'boolean' ? raw.compactMode : DEFAULT_SETTINGS.compactMode,
+        reduceMotion: typeof raw.reduceMotion === 'boolean' ? raw.reduceMotion : DEFAULT_SETTINGS.reduceMotion,
+        confirmConsole: typeof raw.confirmConsole === 'boolean' ? raw.confirmConsole : DEFAULT_SETTINGS.confirmConsole
+      };
+    } catch { return { ...DEFAULT_SETTINGS }; }
+  };
+  const settings = readSettings();
+  const applySettings = () => {
+    panel.classList.toggle('compact-ui', settings.compactMode);
+    panel.classList.toggle('reduce-motion', settings.reduceMotion);
+  };
+  const saveSettings = () => {
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); applySettings(); return true; }
+    catch { return false; }
+  };
+  applySettings();
+  let favoritesOnly = false;
+  let active = 'overview';
+  const renderSettings = () => {
+    bodyEl.replaceChildren();
+    const wrap = el('div', 'cheat-section');
+    wrap.appendChild(el('div', 'explore-title', 'Interface preferences'));
+    wrap.appendChild(el('div', 'cheat-status', 'These preferences are stored in this browser on this device. They do not modify game data.'));
+    const addToggle = (key, title, description) => {
+      const row = el('label', 'settings-row');
+      const copy = el('span', '');
+      copy.append(el('strong', '', title), el('small', '', description));
+      const input = document.createElement('input'); input.type = 'checkbox'; input.checked = !!settings[key];
+      input.addEventListener('change', () => {
+        const previous = settings[key]; settings[key] = input.checked;
+        if (!saveSettings()) { settings[key] = previous; input.checked = previous; alert('Could not save preferences. Check browser storage.'); }
+      });
+      row.append(copy, input); wrap.appendChild(row);
+    };
+    addToggle('compactMode', 'Compact layout', 'Tightens spacing so more controls fit on screen.');
+    addToggle('reduceMotion', 'Reduce animations', 'Turns off interface motion and typing animations.');
+    addToggle('confirmConsole', 'Confirm console execution', 'Asks before running JavaScript from the Exec Console or a QuickJava snippet.');
+    bodyEl.appendChild(wrap);
+
+    const backup = el('div', 'cheat-section');
+    backup.appendChild(el('div', 'explore-title', 'Backup and restore'));
+    backup.appendChild(el('div', 'cheat-status', 'Export favorites, QuickJava snippets, and interface preferences. Backups do not contain passwords, account data, game saves, or live game state.'));
+    const actions = el('div', 'cheat-actions');
+    const exportBtn = el('button', 'btn-primary', 'Export preferences');
+    exportBtn.onclick = () => {
+      const payload = { app: 'Discardy Loader', formatVersion: 1, exportedAt: new Date().toISOString(), favorites: [...favoriteGames], quickJavas, settings: { ...settings } };
+      const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+      const link = document.createElement('a'); link.href = url; link.download = 'discardy-preferences-' + new Date().toISOString().slice(0, 10) + '.json'; link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000); recordAudit('BACKUP', 'Exported local preferences');
+    };
+    const importBtn = el('button', 'btn-secondary', 'Import backup');
+    const fileInput = document.createElement('input'); fileInput.type = 'file'; fileInput.accept = '.json,application/json'; fileInput.hidden = true;
+    importBtn.onclick = () => fileInput.click();
+    fileInput.addEventListener('change', async () => {
+      const file = fileInput.files?.[0]; fileInput.value = ''; if (!file) return;
+      if (file.size > 1024 * 1024) { alert('Backup is too large. Maximum size is 1 MB.'); return; }
+      try {
+        const data = JSON.parse(await file.text());
+        if (!data || data.app !== 'Discardy Loader' || data.formatVersion !== 1 || !Array.isArray(data.favorites) || !Array.isArray(data.quickJavas) || !data.settings || typeof data.settings !== 'object') throw new Error('Unsupported or invalid backup file.');
+        const favs = [...new Set(data.favorites.filter(id => GAMES.some(game => game.id === id)))].slice(0, GAMES.length);
+        const snippets = data.quickJavas.filter(item => item && typeof item.title === 'string' && item.title.trim() && item.title.length <= 80 && typeof item.code === 'string' && item.code.length <= 20000).slice(0, 50);
+        const prefs = {
+          compactMode: typeof data.settings.compactMode === 'boolean' ? data.settings.compactMode : DEFAULT_SETTINGS.compactMode,
+          reduceMotion: typeof data.settings.reduceMotion === 'boolean' ? data.settings.reduceMotion : DEFAULT_SETTINGS.reduceMotion,
+          confirmConsole: typeof data.settings.confirmConsole === 'boolean' ? data.settings.confirmConsole : DEFAULT_SETTINGS.confirmConsole
+        };
+        if (!confirm('Import ' + favs.length + ' favorites and ' + snippets.length + ' QuickJava snippets? This replaces current saved preferences.')) return;
+        const previous = { favorites: [...favoriteGames], quickJavas: [...quickJavas], settings: { ...settings } };
+        try {
+          localStorage.setItem(FAVORITES_KEY, JSON.stringify(favs));
+          localStorage.setItem(QUICK_JAVAS_KEY, JSON.stringify(snippets));
+          localStorage.setItem(SETTINGS_KEY, JSON.stringify(prefs));
+        } catch (error) {
+          try { localStorage.setItem(FAVORITES_KEY, JSON.stringify(previous.favorites)); localStorage.setItem(QUICK_JAVAS_KEY, JSON.stringify(previous.quickJavas)); localStorage.setItem(SETTINGS_KEY, JSON.stringify(previous.settings)); } catch {}
+          throw new Error('Browser storage rejected the backup. Existing preferences were restored where possible.');
+        }
+        favoriteGames.clear(); favs.forEach(id => favoriteGames.add(id)); quickJavas.splice(0, quickJavas.length, ...snippets); Object.assign(settings, prefs); applySettings();
+        recordAudit('RESTORE', 'Imported local preferences backup'); renderTabs(); renderSettings();
+      } catch (error) { alert('Backup import failed: ' + error.message); }
+    });
+    const resetBtn = el('button', 'btn-secondary', 'Reset interface settings');
+    resetBtn.onclick = () => {
+      if (!confirm('Reset compact mode, reduced motion, and console confirmation? Favorites and QuickJava snippets will be kept.')) return;
+      const previous = { ...settings }; Object.assign(settings, DEFAULT_SETTINGS);
+      if (!saveSettings()) { Object.assign(settings, previous); alert('Could not save reset settings.'); return; }
+      recordAudit('SETTINGS', 'Restored default interface settings'); renderSettings();
+    };
+    actions.append(exportBtn, importBtn, resetBtn); backup.append(actions, fileInput); bodyEl.appendChild(backup);
+
+    const shortcuts = el('div', 'cheat-section'); shortcuts.appendChild(el('div', 'explore-title', 'Keyboard shortcuts'));
+    ['Ctrl + K: focus the tab search field.', 'Escape: close the loader when no tool capture or overlay is active.', 'Ctrl + Backslash: toggle the slides cover.', 'Shift + Enter: use the most recently detected join code in a compatible join field.'].forEach(line => shortcuts.appendChild(el('div', 'diag-entry', line)));
+    bodyEl.appendChild(shortcuts);
+  };
+  const renderDiagnostics = () => {
+    const b = bridgeOf();
+    const wrap = el('div', 'cheat-section');
+    wrap.appendChild(el('div', 'explore-title', 'System diagnostics'));
+    const roots = b ? [...b.roots.entries()] : [];
+    const liveCount = roots.filter(([, root]) => String(root.mode || '').toLowerCase().includes('live')).length;
+    const savedCount = roots.length - liveCount;
+    const stats = el('div', 'diag-grid');
+    [[String(roots.length), 'Registered hooks'], [String(liveCount), 'Live hooks'],
+      [String(savedCount), 'Saved/local hooks'], [String(b?.issues.length || 0), 'Hook warnings']].forEach(([n, label]) => {
+      const card = el('div', 'diag-stat');
+      card.append(el('strong', '', n), el('span', 'cheat-status', label));
+      stats.appendChild(card);
+    });
+    wrap.appendChild(stats);
+    const actions = el('div', 'cheat-actions');
+    const refresh = el('button', 'btn-secondary', 'Refresh diagnostics');
+    refresh.onclick = () => { updateHookStatus(); renderBody(); };
+    const exportBtn = el('button', 'btn-primary', 'Export report');
+    exportBtn.onclick = () => {
+      const report = {
+        generatedAt: new Date().toISOString(),
+        loader: 'Discardy loader diagnostics',
+        page: location.origin,
+        userAgent: navigator.userAgent,
+        hooks: roots.map(([name, root]) => ({ name, mode: root.mode || 'unknown', reason: root.reason || '' })),
+        warnings: b?.issues || [],
+        recentOperations: auditLog.slice(0, 100)
+      };
+      const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'discardy-diagnostics-' + new Date().toISOString().replace(/[:.]/g, '-') + '.json';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      recordAudit('REPORT', 'Exported diagnostics report');
+    };
+    const clear = el('button', 'btn-secondary', 'Clear activity');
+    clear.onclick = () => { auditLog.length = 0; renderBody(); };
+    actions.append(refresh, exportBtn, clear);
+    wrap.appendChild(actions);
+    const hookSection = el('div', 'cheat-section');
+    hookSection.appendChild(el('div', 'explore-title', 'Hook registry'));
+    if (!roots.length) hookSection.appendChild(el('div', 'cheat-status', 'No hooks registered. Open a supported game and reload the loader.'));
+    roots.forEach(([name, root]) => {
+      const entry = el('div', 'diag-entry');
+      entry.textContent = name;
+      entry.appendChild(el('small', '', (root.mode || 'unknown') + (root.reason ? ' :: ' + root.reason : '')));
+      hookSection.appendChild(entry);
+    });
+    wrap.appendChild(hookSection);
+    const warningSection = el('div', 'cheat-section');
+    warningSection.appendChild(el('div', 'explore-title', 'Hook warnings'));
+    if (!b?.issues.length) warningSection.appendChild(el('div', 'cheat-status', 'No hook warnings reported.'));
+    else b.issues.forEach(issue => warningSection.appendChild(el('div', 'diag-entry', issue)));
+    wrap.appendChild(warningSection);
+    const activity = el('div', 'cheat-section');
+    activity.appendChild(el('div', 'explore-title', 'Recent cheat activity'));
+    if (!auditLog.length) activity.appendChild(el('div', 'cheat-status', 'No operations recorded in this session yet.'));
+    else auditLog.slice(0, 30).forEach(item => {
+      const entry = el('div', 'diag-entry');
+      entry.textContent = '[' + item.kind + '] ' + item.detail;
+      entry.appendChild(el('small', '', new Date(item.time).toLocaleString() + ' :: ' + item.result));
+      activity.appendChild(entry);
+    });
+    wrap.appendChild(activity);
+    bodyEl.appendChild(wrap);
+  };
+
+  const renderOverview = () => {
+    const b = bridgeOf();
+    const roots = b ? [...b.roots.entries()] : [];
+    const ready = new Set(roots.map(([name]) => name));
+    const gameReady = game => game.sections.filter(section => ready.has(section.root)).length;
+    const wrap = el('div', 'cheat-section');
+    wrap.appendChild(el('div', 'explore-title', 'Command center'));
+    wrap.appendChild(el('div', 'cheat-status',
+      'A live overview of the game modules and controls currently exposed by this page. Availability means a hook is registered, not that every feature has been independently tested.'));
+    const stats = el('div', 'overview-grid');
+    [
+      [String(GAMES.length), 'Game modules'],
+      [String(roots.length), 'Registered controls'],
+      [String(GAMES.filter(game => gameReady(game) > 0).length), 'Modules with hooks'],
+      [String(b?.issues.length || 0), 'Hook warnings']
+    ].forEach(([number, label]) => {
+      const card = el('div', 'overview-card');
+      card.append(el('strong', '', number), el('span', '', label));
+      stats.appendChild(card);
+    });
+    wrap.appendChild(stats);
+    const heading = el('div', 'section-head');
+    heading.appendChild(el('div', 'explore-title', 'Game modules'));
+    const refresh = el('button', 'btn-secondary', 'Refresh status');
+    refresh.onclick = () => { updateHookStatus(); renderBody(); };
+    heading.appendChild(refresh);
+    wrap.appendChild(heading);
+    const grid = el('div', 'game-card-grid');
+    GAMES.forEach(game => {
+      const available = gameReady(game);
+      const card = el('button', 'game-card');
+      card.type = 'button';
+      const title = el('strong', '', game.name);
+      const detail = el('small', '', available + ' of ' + game.sections.length + ' controls registered');
+      const state = el('span', 'availability' + (available === game.sections.length ? ' ready' : available ? ' partial' : ''),
+        available === game.sections.length ? 'Hooks available' : available ? 'Partially available' : 'No hooks detected');
+      card.append(title, detail, state);
+      card.onclick = () => {
+        active = game.id;
+        renderTabs();
+        renderBody();
+      };
+      grid.appendChild(card);
+    });
+    wrap.appendChild(grid);
+    if (b?.issues.length) {
+      const warning = el('div', 'empty-state');
+      warning.textContent = b.issues.length + ' hook warning(s) are present. Open Diagnostics to inspect them before using affected controls.';
+      wrap.appendChild(warning);
+    }
+    const recent = el('div', 'cheat-section');
+    recent.appendChild(el('div', 'explore-title', 'Recent activity'));
+    if (!auditLog.length) recent.appendChild(el('div', 'empty-state', 'No actions have been recorded in this session yet.'));
+    else auditLog.slice(0, 5).forEach(item => {
+      const entry = el('div', 'diag-entry');
+      entry.textContent = '[' + item.kind + '] ' + item.detail;
+      entry.appendChild(el('small', '', new Date(item.time).toLocaleTimeString() + ' :: ' + item.result));
+      recent.appendChild(entry);
+    });
+    bodyEl.append(wrap, recent);
+  };
+
+  const renderBody = () => {
+    updateHookStatus();
+    bodyEl.replaceChildren();
+    if (active === 'overview') { renderOverview(); return; }
+    if (active === 'settings') { renderSettings(); return; }
+    if (active === 'diagnostics') { renderDiagnostics(); return; }
+    if (active === 'tools') { renderTools(); return; }
+    if (active === 'console') {
+      const wrap = el('div', 'cheat-section');
+      const head = el('div', 'section-head');
+      head.appendChild(el('div', 'explore-title', 'Exec console'));
+      const input = document.createElement('textarea');
+      input.id = 'js-input';
+      input.spellcheck = false;
+      input.placeholder = 'JavaScript payload, e.g. alert(1)';
+      input.setAttribute('aria-label', 'JavaScript payload');
+      const bar = el('div', 'cheat-actions');
+      const run = el('button', 'btn-primary', 'Execute');
+      const out = document.createElement('pre');
+      out.id = 'js-out';
+      out.textContent = 'awaiting payload...';
+      const execute = async (code, source = 'console') => {
+        if (settings.confirmConsole && !confirm('Run this JavaScript in the current page context? Only run code you understand and trust.')) {
+          out.textContent = 'Execution cancelled.'; recordAudit('CONSOLE', 'Execution cancelled (' + source + ')', 'CANCELLED'); return;
+        }
+        try {
+          const result = (0, eval)(code);
+          out.textContent = String(result && typeof result.then === 'function' ? await result : result);
+        } catch (error) {
+          out.textContent = 'Error: ' + error.message;
+        }
+      };
+      run.onclick = () => { void execute(input.value); };
+      bar.appendChild(run);
+      const quickJava = el('div', 'cheat-actions');
+      const addQuickJava = el('button', 'btn-secondary', 'Add QuickJava');
+      addQuickJava.onclick = () => {
+        const title = window.prompt('QuickJava title?');
+        if (title === null) return;
+        const code = window.prompt('JavaScript code?');
+        if (code === null) return;
+        if (!title.trim() || title.trim().length > 80 || code.length > 20000 || quickJavas.length >= 50) {
+          out.textContent = 'Error: QuickJava needs a title (max 80 chars), code (max 20,000 chars), and fewer than 50 saved snippets.';
+          return;
+        }
+        const snippet = { title: title.trim(), code };
+        quickJavas.push(snippet);
+        addSnippetButton(snippet);
+        out.textContent = writeStoredArray(QUICK_JAVAS_KEY, quickJavas)
+          ? 'QuickJava saved: ' + snippet.title
+          : 'QuickJava added for this session, but could not be saved. Check browser storage.';
+      };
+      const addSnippetButton = (snippet) => {
+        const button = el('button', 'btn-secondary', snippet.title);
+        button.title = 'Run QuickJava: ' + snippet.title;
+        button.onclick = () => { void execute(snippet.code, 'QuickJava: ' + snippet.title); };
+        quickJava.appendChild(button);
+      };
+      quickJavas.forEach(addSnippetButton);
+      quickJava.appendChild(addQuickJava);
+      wrap.append(head, input, bar, out, quickJava);
+      bodyEl.appendChild(wrap);
+      return;
+    }
+    const game = GAMES.find((g) => g.id === active);
+    if (!game) return;
+    game.sections.forEach((section) => bodyEl.appendChild(renderSection(section)));
+  };
+
+  const renderTabs = () => {
+    tabsEl.replaceChildren();
+    const query = searchInput.value.trim().toLocaleLowerCase();
+    const gameDefs = GAMES.filter(game =>
+      (!query || game.name.toLocaleLowerCase().includes(query) ||
+        game.sections.some(section =>
+          section.title.toLocaleLowerCase().includes(query) ||
+          section.root.toLocaleLowerCase().includes(query) ||
+          (section.fields || []).some(field => field.l.toLocaleLowerCase().includes(query))
+        )) &&
+      (!favoritesOnly || favoriteGames.has(game.id))
+    ).map(game => ({ ...game, game }));
+    const utilityDefs = [
+      { id: 'overview', name: 'Overview' },
+      { id: 'tools', name: 'Tools' },
+      { id: 'console', name: 'Console' },
+      { id: 'diagnostics', name: 'Diagnostics' },
+      { id: 'settings', name: 'Settings' }
+    ].filter(item => !query || item.name.toLocaleLowerCase().includes(query));
+    if (!gameDefs.length && (favoritesOnly || query))
+      tabsEl.appendChild(el('span', 'tab-empty', favoritesOnly ? 'No favorite games match.' : 'No games or controls match.'));
+    gameDefs.concat(utilityDefs).forEach((item) => {
+      const tab = el('button', 'tab' + (item.id === active ? ' active' : ''), item.game ? '' : item.name);
+      tab.type = 'button';\n      tab.setAttribute('aria-current', item.id === active ? 'page' : 'false');\n      tab.dataset.tab = item.id;
+      if (item.game) {
+        tab.appendChild(el('span', '', item.name));
+        const favorite = el('button', 'tab-favorite' + (favoriteGames.has(item.id) ? ' saved' : ''),
+          favoriteGames.has(item.id) ? '★' : '☆');
+        favorite.type = 'button';
+        favorite.setAttribute('aria-label', (favoriteGames.has(item.id) ? 'Remove from' : 'Add to') + ' favorites: ' + item.name);
+        favorite.onclick = event => {
+          event.stopPropagation();
+          if (favoriteGames.has(item.id)) favoriteGames.delete(item.id);
+          else favoriteGames.add(item.id);
+          if (!writeStoredArray(FAVORITES_KEY, [...favoriteGames]))
+            hookStatus.textContent = 'FAVORITES NOT SAVED :: check browser storage';
+          renderTabs();
+        };
+        tab.appendChild(favorite);
+      }
+      tab.onclick = () => {
+        cancelToolCapture();
+        active = item.id;
+        tabsEl.querySelectorAll('.tab').forEach((t) => {\n          const selected = t.dataset.tab === active;\n          t.classList.toggle('active', selected);\n          t.setAttribute('aria-current', selected ? 'page' : 'false');\n        });
+        renderBody();
+      };
+      tabsEl.appendChild(tab);
+    });
+  };
+
+  searchInput.addEventListener('input', renderTabs);
+  favoritesFilterButton.onclick = () => {
+    favoritesOnly = !favoritesOnly;
+    favoritesFilterButton.classList.toggle('active', favoritesOnly);
+    favoritesFilterButton.setAttribute('aria-pressed', String(favoritesOnly));
+    favoritesFilterButton.textContent = favoritesOnly ? '★ Favorites' : '☆ Favorites';
+    renderTabs();
+  };
+
+  document.addEventListener('keydown', event => {
+    if (!event.isTrusted || !panel.classList.contains('open')) return;
+    if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'k') {
+      event.preventDefault(); event.stopPropagation(); searchInput.focus(); searchInput.select();
+    } else if (event.key === 'Escape' && !slidesCover && !tool.capture && !tool.picking) {
+      const target = event.composedPath().find(node => node instanceof Element && node.matches('input, textarea, select, [contenteditable="true"]'));
+      if (!target) { cancelToolCapture(); panel.classList.remove('open'); endBoot(); }
+    }
+  }, true);
+  $('#close-btn').onclick = () => { cancelToolCapture(); panel.classList.remove('open'); endBoot(); };
+
+  let slidesCover = null;
+  const toggleSlidesCover = (focusOverlay = true) => {
+    if (slidesCover) {
+      const cover = slidesCover;
+      cover.headObserver.disconnect();
+      window.removeEventListener('focus', cover.onFocus);
+      cover.icon.remove();
+      document.title = 'Discard';
+      const faviconLinks = document.querySelectorAll('link[rel~="icon"]');
+      if (faviconLinks.length) faviconLinks.forEach(link => { link.href = cover.discardIconUrl; });
+      else {
+        const favicon = document.createElement('link');
+        favicon.rel = 'icon';
+        favicon.href = cover.discardIconUrl;
+        document.head.appendChild(favicon);
+      }
+      cover.overlay.remove();
+      slidesCover = null;
+      return;
+    }
+
+    cancelToolCapture();
+    if (tool.running) stopTool('Stopped while the Slides overlay is open.');
+    const icon = document.createElement('link');
+    icon.rel = 'icon';
+    const discardIconUrl = new URL('discard-icon.png', document.baseURI).href;
+    const slidesIconUrl = 'https://ssl.gstatic.com/docs/presentations/images/favicon5.ico';
+    const slidesTitle = '5. (E) Oceania';
+    icon.href = discardIconUrl;
+    document.head.appendChild(icon);
+    const applyBranding = () => {
+      document.title = slidesTitle;
+      if (icon.rel !== 'icon') icon.rel = 'icon';
+      if (icon.href !== slidesIconUrl) icon.href = slidesIconUrl;
+      document.head.appendChild(icon);
+    };
+    applyBranding();
+    const isIcon = (node) => node.nodeType === 1 &&
+      (node.matches('link[rel~="icon"]') || node.querySelector('link[rel~="icon"]'));
+    const headObserver = new MutationObserver((mutations) => {
+      if (document.title !== slidesTitle) applyBranding();
+      if (!icon.isConnected || icon.rel !== 'icon' || icon.href !== slidesIconUrl ||
+          mutations.some((mutation) => mutation.type === 'attributes'
+            ? mutation.target !== icon && mutation.target.tagName === 'LINK'
+            : Array.from(mutation.addedNodes).some((node) => node !== icon && isIcon(node))))
+        applyBranding();
+    });
+    headObserver.observe(document.head, { subtree: true, childList: true, characterData: true,
+      attributes: true, attributeFilter: ['href', 'rel'] });
+
+    const overlay = document.createElement('div');
+    overlay.id = '__slides-cover';
+    overlay.tabIndex = -1;
+    overlay.style.cssText = 'all: initial; position: fixed; inset: 0; z-index: 2147483647; display: block; background: white;';
+    const coverShadow = overlay.attachShadow({ mode: 'open' });
+    coverShadow.innerHTML = '<style>iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; } button { position: absolute; top: 8px; right: 8px; z-index: 1; padding: 6px 10px; cursor: pointer; } button[hidden] { display: none; }</style>'
+      + '<iframe title="Google Slides" allowfullscreen></iframe><button type="button" hidden>Return to app</button>';
+    const frame = coverShadow.querySelector('iframe');
+    frame.src = 'https://docs.google.com/presentation/d/e/2PACX-1vSsXgSzI_cAsx0b_M58Gbp8A3cI5hLoDu-K3Ury5oRnzGB_BAmakz-V9NW8lxSScuTsL5s8a7V9BeZr/pubembed?start=false&loop=false&delayms=3000';
+    const returnButton = coverShadow.querySelector('button');
+    returnButton.onclick = () => toggleSlidesCover();
+    frame.addEventListener('focus', () => { returnButton.hidden = false; });
+    const onFocus = () => {
+      applyBranding();
+      returnButton.hidden = false;
+    };
+    window.addEventListener('focus', onFocus);
+    slidesCover = { overlay, frame, icon, discardIconUrl, headObserver, onFocus, returnButton };
+    document.body.appendChild(overlay);
+    if (focusOverlay) overlay.focus();
+  };
+
+  const coverOnBlur = () => {
+    if (!slidesCover) toggleSlidesCover(false);
+    const cover = slidesCover;
+    cover.returnButton.hidden = true;
+    setTimeout(() => {
+      if (slidesCover === cover && !document.hidden && cover.overlay.shadowRoot.activeElement === cover.frame)
+        cover.returnButton.hidden = false;
+    }, 0);
+  };
+  window.addEventListener('blur', coverOnBlur);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) coverOnBlur();
+    else if (slidesCover && document.hasFocus()) slidesCover.onFocus();
+  });
+
+  const interceptedShortcutKeys = new Set();
+  for (const type of ['keydown', 'keyup', 'keypress']) {
+    document.addEventListener(type, (event) => {
+      const launcherKey = event.key === '|';
+      if (type === 'keydown' && event.isTrusted && event.ctrlKey && !event.altKey &&
+          !event.metaKey && !event.shiftKey && event.code === 'Backslash') {
+        interceptedShortcutKeys.add(event.code);
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (!event.repeat) toggleSlidesCover();
+        return;
+      }
+      if (slidesCover && (type === 'keydown' || type === 'keypress')) {
+        if (event.key === 'Tab') {
+          event.preventDefault();
+          if (slidesCover.returnButton.hidden || slidesCover.overlay.shadowRoot.activeElement === slidesCover.returnButton)
+            slidesCover.frame.focus();
+          else slidesCover.returnButton.focus();
+        }
+        event.stopImmediatePropagation();
+        return;
+      }
+      if (type === 'keydown' && event.isTrusted && event.shiftKey && event.key === 'Enter' &&
+          !event.ctrlKey && !event.altKey && !event.metaKey && recentJoinCode &&
+          !event.composedPath().includes(host)) {
+        const focused = document.activeElement;
+        const focusedIsEditable = focused instanceof Element &&
+          focused.matches('input, textarea, select, [contenteditable=""], [contenteditable="true"]');
+        let target = isVisibleJoinCodeInput(focused) ? focused : null;
+        if (!target && !focusedIsEditable) {
+          if (preferredJoinCodeInput && isVisibleJoinCodeInput(preferredJoinCodeInput))
+            target = preferredJoinCodeInput;
+          else {
+            const visible = codeInputsWithin(document);
+            if (visible.length === 1) target = visible[0];
+          }
+        }
+        if (target) {
+          interceptedShortcutKeys.add(event.code);
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          if (focused !== target) target.focus();
+          target.value = recentJoinCode;
+          target.dispatchEvent(new Event('input', { bubbles: true }));
+          target.dispatchEvent(new Event('change', { bubbles: true }));
+          if (typeof target.setSelectionRange === 'function')
+            target.setSelectionRange(target.value.length, target.value.length);
+          return;
+        }
+      }
+      if (type === 'keydown' && event.isTrusted && tool.picking && event.key === 'Escape') {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        interceptedShortcutKeys.add(event.code);
+        tool.picking = false;
+        reportTool('Click position selection cancelled.');
+        return;
+      }
+      if (type === 'keydown' && event.isTrusted && tool.capture) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        interceptedShortcutKeys.add(event.code);
+        if (event.repeat) return;
+        const capture = tool.capture;
+        tool.capture = null;
+        if (event.key === 'Escape') reportTool('Key selection cancelled.');
+        else if (launcherKey || event.ctrlKey || event.altKey || event.metaKey ||
+            (event.shiftKey && event.code !== 'ShiftLeft' && event.code !== 'ShiftRight') ||
+            !event.code || event.key === 'Dead')
+          reportTool('Choose a single key without modifiers; | is reserved.');
+        else {
+          tool[capture] = { key: event.key, code: event.code, location: event.location, keyCode: event.keyCode };
+          reportTool((capture === 'bind' ? 'Toggle key' : 'Simulated key') + ' set to ' + keyName(tool[capture]) + '.');
+        }
+        if (active === 'tools') renderBody();
+        return;
+      }
+      if (type === 'keydown' && event.isTrusted && !launcherKey && tool.bind &&
+          event.code === tool.bind.code && !event.ctrlKey && !event.altKey && !event.metaKey &&
+          !event.composedPath().some(node => node.matches?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])'))) {
+        interceptedShortcutKeys.add(event.code);
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (!event.repeat) toggleTool();
+        return;
+      }
+      if (type === 'keydown' && event.key === 'Escape' && panel.classList.contains('open') &&
+          !tool.capture && !tool.picking && !slidesCover) {
+        const focused = event.composedPath().some(node => node === searchInput);
+        if (!focused) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          panel.classList.remove('open');
+          cancelToolCapture();
+          endBoot();
+          return;
+        }
+      }
+      if (type === 'keydown' && event.ctrlKey && !event.altKey && !event.metaKey &&
+          event.key.toLowerCase() === 'k' && panel.classList.contains('open')) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        searchInput.focus();
+        searchInput.select();
+        return;
+      }
+      if (type === 'keydown' && launcherKey) {
+        interceptedShortcutKeys.add(event.code);
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (event.repeat) return;
+        panel.classList.toggle('open');
+        if (panel.classList.contains('open')) {
+          playBoot();
+          renderBody();
+        } else { cancelToolCapture(); endBoot(); }
+        return;
+      }
+      if (launcherKey || ((type === 'keyup' || type === 'keypress') && interceptedShortcutKeys.has(event.code))) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (type === 'keyup') interceptedShortcutKeys.delete(event.code);
+        return;
+      }
+    }, true);
+  }
+  for (const type of ['keydown', 'keyup', 'keypress']) {
+    host.addEventListener(type, (event) => { event.stopPropagation(); });
+  }
+
+  renderTabs();
+  renderBody();
+})();
+\x3C/script>`;
+
+      let html;
+      try {
+        let page = await get("index.html");
+
+        const scriptRegex = /<script\b([^>]*?)\bsrc=["']((?!https?:|\/\/)[^"']+)["']([^>]*)>\s*<\/script>/gi;
+        const matches = [...page.matchAll(scriptRegex)];
+        let fetched = 0;
+        status.textContent = `[ THE MENU ] downloading ${matches.length} repository scripts…`;
+        const sources = await Promise.all(matches.map(async (match) => {
+          const source = await get(match[2]);
+          fetched++;
+          status.textContent = `[ THE MENU ] downloading repository scripts (${fetched}/${matches.length})…`;
+          return source;
+        }));
+
+        matches.forEach((match, index) => {
+          const attrs = `${match[1]} ${match[3]}`.trim();
+          const openTag = attrs ? `<script ${attrs}>` : "<script>";
+          const name = match[2].replace(/^\.?\//, "").split("?")[0];
+          page = page.replace(match[0], () => `${openTag}${safeInline(instrumentDiscard(name, sources[index]))}<\/script>`);
+        });
+
+        // Inline external CDN libraries too (PeerJS, supabase-js): Chrome may block
+        // parser-blocking cross-origin scripts injected via document.write on slow
+        // connections, which left the app "Disconnected - connection library
+        // unavailable". Subresource integrity is verified before inlining; on any
+        // failure the original tag is kept so the browser loads it normally.
+        const externalRegex = new RegExp("<scr" + "ipt\\b([^>]*?)\\bsrc=[\"'](https?:[^\"']+)[\"']([^>]*)>\\s*</scr" + "ipt>", "gi");
+        const externals = [...page.matchAll(externalRegex)];
+        const externalSources = await Promise.all(externals.map(async (match) => {
+          try {
+            const bytes = await fetchWithTimeout(match[2], { credentials: "omit" }, async response => {
+              if (!response.ok) throw new Error("HTTP " + response.status);
+              return response.arrayBuffer();
+            }, match[2]);
+            const integrity = /\bintegrity=["']([^"']+)["']/i.exec(match[1] + " " + match[3]);
+            if (integrity) {
+              const token = integrity[1].trim();
+              const split = token.indexOf("-");
+              const algo = { sha256: "SHA-256", sha384: "SHA-384", sha512: "SHA-512" }[token.slice(0, split)];
+              if (!algo || !crypto.subtle) throw new Error("cannot verify integrity");
+              const digest = new Uint8Array(await crypto.subtle.digest(algo, bytes));
+              let binary = "";
+              digest.forEach((byte) => { binary += String.fromCharCode(byte); });
+              if (btoa(binary) !== token.slice(split + 1)) throw new Error("integrity mismatch");
+            }
+            return new TextDecoder().decode(bytes);
+          } catch (error) {
+            console.warn("The Menu: keeping external script tag for", match[2], error);
+            return null;
+          }
+        }));
+        externals.forEach((match, index) => {
+          if (externalSources[index] === null) return;
+          page = page.replace(match[0], () => "<scr" + "ipt>" + safeInline(externalSources[index]) + "</scr" + "ipt>");
+        });
+
+        html = page.replace(/<head\b[^>]*>/i, (tag) => `${tag}<base href="${base}">`);
+
+        try {
+          localStorage.setItem(cacheKey, html);
+        } catch (e) {
+          console.warn("Cache save failed:", e);
+        }
+      } catch (error) {
+        for (const request of pendingRequests) request.abort();
+        console.error("Failed to fetch latest Discard:", error);
+        try {
+          html = localStorage.getItem(cacheKey);
+        } catch {}
+
+        if (!html) {
+          status.textContent = "[ THE MENU ] uplink failed: " + String(error?.message || error).slice(0, 120) + " — check connection and reload.";
+          return;
+        }
+      }
+
+      const bootstrap = `<script>${safeInline("(" + bridgeBootstrap.toString() + ")();")}<\/script>`;
+      html = /<head\b[^>]*>/i.test(html)
+        ? html.replace(/<head\b[^>]*>/i, tag => tag + bootstrap)
+        : bootstrap + html;
+      const finalHtml = /<\/body>/i.test(html)
+        ? html.replace(/<\/body>/i, () => `${inspectorPayload}</body>`)
+        : html + inspectorPayload;
+
+      document.open();
+      document.write(finalHtml);
+      document.close();
+    })();
+  </script>
+</body>
+</html>
