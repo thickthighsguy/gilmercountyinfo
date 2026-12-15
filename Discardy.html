@@ -150,27 +150,10 @@
       const bridgeBootstrap = () => {
         const roots = new Map();
         const issues = [];
-        const IFRAME_HOOKS_KEY = "discard-menu-iframe-system-v1";
-        let iframeHooksEnabled = true;
-        try {
-          const saved = localStorage.getItem(IFRAME_HOOKS_KEY);
-          if (saved === "0") iframeHooksEnabled = false;
-          else if (saved === "1") iframeHooksEnabled = true;
-        } catch {}
-        const standaloneRootNames = ["Shifting Worlds.solo", "Apex Collision.solo"];
-        const setIframeHooksEnabled = enabled => {
-          iframeHooksEnabled = enabled === true;
-          if (!iframeHooksEnabled) standaloneRootNames.forEach(name => roots.delete(name));
-          try { localStorage.setItem(IFRAME_HOOKS_KEY, iframeHooksEnabled ? "1" : "0"); } catch {}
-          return iframeHooksEnabled;
-        };
+        const at = (value, path) => path.reduce((object, key) => object == null ? undefined : object[key], value);
         const at = (value, path) => path.reduce((object, key) => object == null ? undefined : object[key], value);
         const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
         const register = (name, read, write, mode, reason = "") => {
-          if (standaloneRootNames.includes(name) && !iframeHooksEnabled) {
-            roots.delete(name);
-            return;
-          }
           roots.set(name, { read, write, mode, reason });
         };
         const requireValue = (condition, message) => { if (!condition) throw new Error(message); };
@@ -216,7 +199,7 @@
           configurable: true,
           value: {
             roots, issues, register, local, live, requireValue, equal, at,
-            get iframeHooksEnabled() { return iframeHooksEnabled; },
+            get iframeHooksEnabled() { return true; },
             setIframeHooksEnabled
           }
         });
@@ -323,7 +306,7 @@
             set(value) {
               let html = value;
               try {
-                if (iframeHooksEnabled && (this.id === "shiftingFrame" || this.id === "apexFrame")) html = instrumentSrcdoc(this, value);
+                if (this.id === "shiftingFrame" || this.id === "apexFrame") html = instrumentSrcdoc(this, value);
               } catch (error) {
                 issues.push("Standalone game hook failed: " + error.message);
                 console.warn("Discard inspector standalone-game hook failed:", error);
@@ -854,7 +837,7 @@
     + '<div id="panel">'
     + '<pre id="ascii-logo">' + LOGO + '<small>:: RED-TEAM BUILD :: HACKERS PACKAGE ::</small></pre>'
     + '<div id="boot" hidden><pre id="boot-log"></pre></div>'
-    + '<div class="header"><span id="hook-status" role="status">scanning hooks...</span><button id="iframe-system-toggle" type="button" aria-pressed="true" title="Toggle standalone-game iframe hooks">IFRAME SYSTEM: ON</button><button id="close-btn" type="button" aria-label="Close The Menu" title="Close (Escape)">✕</button></div>'
+    + '<div class="header"><span id="hook-status" role="status">scanning hooks...</span><button id="iframe-system-toggle" type="button" aria-pressed="true" title="Enable or disable the Google Slides disguise">SLIDES COVER: ON</button><button id="close-btn" type="button" aria-label="Close The Menu" title="Close (Escape)">✕</button></div>'
     + '<div id="workspace">'
     + '<aside id="navigation" aria-label="Main navigation">'
     + '<div id="nav-heading">MODULES / NAVIGATION</div>'
@@ -876,25 +859,23 @@
   const hookStatus = $('#hook-status');
   const searchInput = $('#game-search');
   const favoritesFilterButton = $('#favorites-filter');
+  const slidesCoverKey = 'discard-slides-cover-enabled-v1';
+  let slidesCoverEnabled = true;
+  try { slidesCoverEnabled = localStorage.getItem(slidesCoverKey) !== '0'; } catch {}
   const iframeSystemToggle = $('#iframe-system-toggle');
   const syncIframeSystemToggle = () => {
-    const bridge = window.__discardInspectorBridge;
-    const enabled = bridge?.iframeHooksEnabled !== false;
-    iframeSystemToggle.setAttribute('aria-pressed', String(enabled));
-    iframeSystemToggle.textContent = 'IFRAME SYSTEM: ' + (enabled ? 'ON' : 'OFF');
-    iframeSystemToggle.title = enabled
-      ? 'Iframe hooks are enabled. Turn off to stop injecting standalone-game hooks into new iframe loads.'
-      : 'Iframe hooks are disabled. Turn on to restore standalone-game hooks for new iframe loads.';
+    iframeSystemToggle.setAttribute('aria-pressed', String(slidesCoverEnabled));
+    iframeSystemToggle.textContent = 'SLIDES COVER: ' + (slidesCoverEnabled ? 'ON' : 'OFF');
+    iframeSystemToggle.title = slidesCoverEnabled
+      ? 'Google Slides disguise is enabled. Turn off to disable the blur trigger and Ctrl + Backslash shortcut.'
+      : 'Google Slides disguise is disabled. Game iframes are unaffected.';
   };
   iframeSystemToggle.onclick = () => {
-    const bridge = window.__discardInspectorBridge;
-    if (!bridge?.setIframeHooksEnabled) {
-      hookStatus.textContent = 'IFRAME SYSTEM CONTROL UNAVAILABLE :: reload the loader';
-      return;
-    }
-    bridge.setIframeHooksEnabled(bridge.iframeHooksEnabled === false);
+    slidesCoverEnabled = !slidesCoverEnabled;
+    try { localStorage.setItem(slidesCoverKey, slidesCoverEnabled ? '1' : '0'); } catch {}
+    if (!slidesCoverEnabled && slidesCover) toggleSlidesCover();
     syncIframeSystemToggle();
-    hookStatus.textContent = 'IFRAME SYSTEM ' + (bridge.iframeHooksEnabled ? 'ENABLED' : 'DISABLED') + ' :: applies to new iframe loads';
+    hookStatus.textContent = 'SLIDES COVER ' + (slidesCoverEnabled ? 'ENABLED' : 'DISABLED') + ' :: game iframes unaffected';
   };
   syncIframeSystemToggle();
 
@@ -2264,6 +2245,7 @@
 
   let slidesCover = null;
   const toggleSlidesCover = (focusOverlay = true) => {
+    if (!slidesCoverEnabled && !slidesCover) return;
     if (slidesCover) {
       const cover = slidesCover;
       cover.headObserver.disconnect();
@@ -2335,6 +2317,7 @@
   };
 
   const coverOnBlur = () => {
+    if (!slidesCoverEnabled) return;
     if (!slidesCover) toggleSlidesCover(false);
     const cover = slidesCover;
     cover.returnButton.hidden = true;
@@ -2353,7 +2336,7 @@
   for (const type of ['keydown', 'keyup', 'keypress']) {
     document.addEventListener(type, (event) => {
       const launcherKey = event.key === '|';
-      if (type === 'keydown' && event.isTrusted && event.ctrlKey && !event.altKey &&
+      if (type === 'keydown' && slidesCoverEnabled && event.isTrusted && event.ctrlKey && !event.altKey &&
           !event.metaKey && !event.shiftKey && event.code === 'Backslash') {
         interceptedShortcutKeys.add(event.code);
         event.preventDefault();
