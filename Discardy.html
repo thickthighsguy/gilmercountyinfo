@@ -151,7 +151,6 @@
         const roots = new Map();
         const issues = [];
         const at = (value, path) => path.reduce((object, key) => object == null ? undefined : object[key], value);
-        const at = (value, path) => path.reduce((object, key) => object == null ? undefined : object[key], value);
         const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
         const register = (name, read, write, mode, reason = "") => {
           roots.set(name, { read, write, mode, reason });
