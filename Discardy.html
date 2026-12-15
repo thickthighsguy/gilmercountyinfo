@@ -198,9 +198,7 @@
         Object.defineProperty(window, "__discardInspectorBridge", {
           configurable: true,
           value: {
-            roots, issues, register, local, live, requireValue, equal, at,
-            get iframeHooksEnabled() { return true; },
-            setIframeHooksEnabled
+            roots, issues, register, local, live, requireValue, equal, at
           }
         });
         const shiftingHook = `
