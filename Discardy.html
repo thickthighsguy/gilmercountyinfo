@@ -150,6 +150,18 @@
       const bridgeBootstrap = () => {
         const roots = new Map();
         const issues = [];
+        const IFRAME_HOOKS_KEY = "discard-menu-iframe-system-v1";
+        let iframeHooksEnabled = true;
+        try {
+          const saved = localStorage.getItem(IFRAME_HOOKS_KEY);
+          if (saved === "0") iframeHooksEnabled = false;
+          else if (saved === "1") iframeHooksEnabled = true;
+        } catch {}
+        const setIframeHooksEnabled = enabled => {
+          iframeHooksEnabled = enabled === true;
+          try { localStorage.setItem(IFRAME_HOOKS_KEY, iframeHooksEnabled ? "1" : "0"); } catch {}
+          return iframeHooksEnabled;
+        };
         const at = (value, path) => path.reduce((object, key) => object == null ? undefined : object[key], value);
         const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
         const register = (name, read, write, mode, reason = "") =>
@@ -195,7 +207,11 @@
           }, "Live only; this variable has no native save");
         Object.defineProperty(window, "__discardInspectorBridge", {
           configurable: true,
-          value: { roots, issues, register, local, live, requireValue, equal, at }
+          value: {
+            roots, issues, register, local, live, requireValue, equal, at,
+            get iframeHooksEnabled() { return iframeHooksEnabled; },
+            setIframeHooksEnabled
+          }
         });
         const shiftingHook = `
 ;(() => {
@@ -300,7 +316,7 @@
             set(value) {
               let html = value;
               try {
-                if (this.id === "shiftingFrame" || this.id === "apexFrame") html = instrumentSrcdoc(this, value);
+                if (iframeHooksEnabled && (this.id === "shiftingFrame" || this.id === "apexFrame")) html = instrumentSrcdoc(this, value);
               } catch (error) {
                 issues.push("Standalone game hook failed: " + error.message);
                 console.warn("Discard inspector standalone-game hook failed:", error);
@@ -748,6 +764,9 @@
     '#boot-log { margin: 0; padding: 18px 14px; color: #ff2b2b; font-size: 12px; line-height: 1.8; white-space: pre-wrap; text-shadow: 0 0 8px rgba(255, 43, 43, 0.7); }',
     '.header { display: flex; align-items: center; gap: 6px; padding: 7px 10px; background: #0d0d0d; border-bottom: 1px solid #3a0d0d; }',
     '.header button { background: #140808; color: #ffb4b4; border: 1px solid #5c1111; border-radius: 5px; padding: 4px 8px; font-size: 11px; cursor: pointer; }',
+    '.header #iframe-system-toggle { white-space: nowrap; font-weight: 700; }',
+    '.header #iframe-system-toggle[aria-pressed="true"] { color: #9ff0b2; border-color: #286c3d; background: #07150b; }',
+    '.header #iframe-system-toggle[aria-pressed="false"] { color: #ff9a9a; border-color: #7a2222; background: #190707; }',
     '#hook-status { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #8a5c5c; font-size: 11px; letter-spacing: 1px; }',
     '#workspace { display: flex; flex: 1; min-height: 0; overflow: hidden; }',
     '#navigation { width: 190px; min-width: 155px; display: flex; flex-direction: column; background: #050505; border-right: 1px solid #3a0d0d; min-height: 0; }',
@@ -828,7 +847,7 @@
     + '<div id="panel">'
     + '<pre id="ascii-logo">' + LOGO + '<small>:: RED-TEAM BUILD :: HACKERS PACKAGE ::</small></pre>'
     + '<div id="boot" hidden><pre id="boot-log"></pre></div>'
-    + '<div class="header"><span id="hook-status" role="status">scanning hooks...</span><button id="close-btn" type="button" aria-label="Close The Menu" title="Close (Escape)">✕</button></div>'
+    + '<div class="header"><span id="hook-status" role="status">scanning hooks...</span><button id="iframe-system-toggle" type="button" aria-pressed="true" title="Toggle standalone-game iframe hooks">IFRAME SYSTEM: ON</button><button id="close-btn" type="button" aria-label="Close The Menu" title="Close (Escape)">✕</button></div>'
     + '<div id="workspace">'
     + '<aside id="navigation" aria-label="Main navigation">'
     + '<div id="nav-heading">MODULES / NAVIGATION</div>'
@@ -850,6 +869,27 @@
   const hookStatus = $('#hook-status');
   const searchInput = $('#game-search');
   const favoritesFilterButton = $('#favorites-filter');
+  const iframeSystemToggle = $('#iframe-system-toggle');
+  const syncIframeSystemToggle = () => {
+    const bridge = bridgeOf();
+    const enabled = bridge?.iframeHooksEnabled !== false;
+    iframeSystemToggle.setAttribute('aria-pressed', String(enabled));
+    iframeSystemToggle.textContent = 'IFRAME SYSTEM: ' + (enabled ? 'ON' : 'OFF');
+    iframeSystemToggle.title = enabled
+      ? 'Iframe hooks are enabled. Turn off to stop injecting standalone-game hooks into new iframe loads.'
+      : 'Iframe hooks are disabled. Turn on to restore standalone-game hooks for new iframe loads.';
+  };
+  iframeSystemToggle.onclick = () => {
+    const bridge = bridgeOf();
+    if (!bridge?.setIframeHooksEnabled) {
+      hookStatus.textContent = 'IFRAME SYSTEM CONTROL UNAVAILABLE :: reload the loader';
+      return;
+    }
+    bridge.setIframeHooksEnabled(bridge.iframeHooksEnabled === false);
+    syncIframeSystemToggle();
+    hookStatus.textContent = 'IFRAME SYSTEM ' + (bridge.iframeHooksEnabled ? 'ENABLED' : 'DISABLED') + ' :: applies to new iframe loads';
+  };
+  syncIframeSystemToggle();
 
   // ---------- boot sequence ----------
   const bootEl = $('#boot');
