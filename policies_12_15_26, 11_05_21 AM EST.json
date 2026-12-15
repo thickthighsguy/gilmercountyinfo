@@ -1,0 +1,1573 @@
+{
+   "chromeMetadata": {
+      "application": "Google Chrome",
+      "platform": "16868.39.0 (Official Build) stable-channel dedede",
+      "revision": "9ae616dc5e330164a498e16e91fd12513d32d77f-refs/branch-heads/8127@{#3538}",
+      "version": "158.0.8127.135 (Official Build) (64-bit)"
+   },
+   "policyGroups": {
+      "chrome": {
+         "name": "Chrome Policies",
+         "policies": {
+            "AllowDeletingBrowserHistory": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": false
+            },
+            "AllowDinosaurEasterEgg": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": false
+            },
+            "AllowKioskAppControlChromeVersion": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": false
+            },
+            "AllowedLocalAuthFactors": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": []
+            },
+            "ArcAppInstallEventLoggingEnabled": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": true
+            },
+            "ArcBackupRestoreServiceEnabled": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": 0
+            },
+            "ArcCertificatesSyncMode": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": 0
+            },
+            "ArcEnabled": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": false
+            },
+            "ArcGoogleLocationServicesEnabled": {
+               "deprecated": true,
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": 0
+            },
+            "AttestationForContentProtectionEnabled": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": true
+            },
+            "CACertificateManagementAllowed": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": 2
+            },
+            "CaptivePortalAuthenticationIgnoresProxy": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": false
+            },
+            "CastReceiverEnabled": {
+               "future": true,
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": false
+            },
+            "ChromeOsLockOnIdleSuspend": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": true
+            },
+            "ChromeOsMultiProfileUserBehavior": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": "primary-only"
+            },
+            "ChromeOsReleaseChannel": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": "stable-channel"
+            },
+            "ChromeOsReleaseChannelDelegated": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": false
+            },
+            "ClassManagementEnabled": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": "disabled"
+            },
+            "CloudProfileReportingEnabled": {
+               "future": true,
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": true
+            },
+            "CloudReportingEnabled": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": true
+            },
+            "DefaultNotificationsSetting": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": 2
+            },
+            "DeveloperToolsAvailability": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": 2
+            },
+            "DeveloperToolsDisabled": {
+               "deprecated": true,
+               "error": "Ignored because it was overridden by DeveloperToolsAvailability.",
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": true
+            },
+            "DeviceActivityHeartbeatEnabled": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": false
+            },
+            "DeviceAllowNewUsers": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": false
+            },
+            "DeviceAutoUpdateDisabled": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": false
+            },
+            "DeviceAutoUpdateP2PEnabled": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": false
+            },
+            "DeviceBlockDevmode": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": true
+            },
+            "DeviceDataRoamingEnabled": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": false
+            },
+            "DeviceEphemeralUsersEnabled": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": false
+            },
+            "DeviceExtendedAutoUpdateEnabled": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": true
+            },
+            "DeviceGuestModeEnabled": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": false
+            },
+            "DeviceLocalAccounts": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": [
+                  {
+                     "ephemeral_mode": 0,
+                     "id": "djpknfecbncogekjnjppojlaipeobkmo",
+                     "kiosk_app_id": "djpknfecbncogekjnjppojlaipeobkmo",
+                     "kiosk_app_update_url": "https://chrome.google.com/webstore/detail/college-board-lockdownbr",
+                     "type": 1
+                  },
+                  {
+                     "ephemeral_mode": 2,
+                     "id": "https://bluebook-chromebook.app.collegeboard.org/",
+                     "type": 4,
+                     "web_kiosk_icon_url": "https://bluebook-chromebook.app.collegeboard.org/bluebook-192x192.84fdf16a.png",
+                     "web_kiosk_title": "Bluebook",
+                     "web_kiosk_url": "https://bluebook-chromebook.app.collegeboard.org/"
+                  },
+                  {
+                     "ephemeral_mode": 0,
+                     "id": "https://cdn-app-prod.drcedirect.com/drc-insight-chromeos-ui/index.html",
+                     "type": 4,
+                     "web_kiosk_icon_url": "https://cdn-app-prod.drcedirect.com/drc-insight-chromeos-ui/icons/drcinsight-64x64.png",
+                     "web_kiosk_title": "DRC INSIGHT",
+                     "web_kiosk_url": "https://cdn-app-prod.drcedirect.com/drc-insight-chromeos-ui/index.html"
+                  },
+                  {
+                     "ephemeral_mode": 0,
+                     "id": "https://fo67uejgrvkridgnoq06sf79acaibcpugg9cqd8i5nezygv4j8mnmxf5mqdcedl.ap2021digitalexamapplicationinstall.app.collegeboard.org",
+                     "type": 4,
+                     "web_kiosk_icon_url": "https://fo67uejgrvkridgnoq06sf79acaibcpugg9cqd8i5nezygv4j8mnmxf5mqdcedl.ap2021digitalexamapplicationinstall.app.collegeboard.org/favicon-32x32.57dd0187.png",
+                     "web_kiosk_title": "2021 Digital AP Exams",
+                     "web_kiosk_url": "https://fo67uejgrvkridgnoq06sf79acaibcpugg9cqd8i5nezygv4j8mnmxf5mqdcedl.ap2021digitalexamapplicationinstall.app.collegeboard.org"
+                  },
+                  {
+                     "ephemeral_mode": 0,
+                     "id": "https://home.testnav.com/",
+                     "type": 4,
+                     "web_kiosk_icon_url": "https://home.testnav.com/images/favicon-32x32-testnav.ico",
+                     "web_kiosk_title": "Home - TestNav",
+                     "web_kiosk_url": "https://home.testnav.com/"
+                  },
+                  {
+                     "ephemeral_mode": 0,
+                     "id": "https://test.mapnwea.org/pwanopopup",
+                     "type": 4,
+                     "web_kiosk_url": "https://test.mapnwea.org/pwanopopup"
+                  },
+                  {
+                     "ephemeral_mode": 0,
+                     "id": "https://www.starttest.com/sbrowser/pwa/?pid=125",
+                     "type": 4,
+                     "web_kiosk_icon_url": "https://www.starttest.com/sbrowser/WS/IconDownload.aspx?programID=125&AgentIdentifier=ITSCBCRX&Environment=Production&IconHash=7afe6d4747ced08e880265af4dd10ad4dbe8e9cc&sc=0b6dab8edd252c583ae7f9959c7d8c90aa40d89d",
+                     "web_kiosk_title": "Riverside DataManager PWA",
+                     "web_kiosk_url": "https://www.starttest.com/sbrowser/pwa/?pid=125"
+                  },
+                  {
+                     "ephemeral_mode": 0,
+                     "id": "inpjfaopdajpafhpdiifcfllnmmglloa",
+                     "kiosk_app_id": "inpjfaopdajpafhpdiifcfllnmmglloa",
+                     "type": 1
+                  },
+                  {
+                     "ephemeral_mode": 0,
+                     "id": "jkecilbkdjdngkdbhfdjncppagdmjlfh",
+                     "kiosk_app_id": "jkecilbkdjdngkdbhfdjncppagdmjlfh",
+                     "type": 1
+                  },
+                  {
+                     "ephemeral_mode": 0,
+                     "id": "jkhhhpifhfhnbcnnmlnnlbemlbdbojng",
+                     "kiosk_app_id": "jkhhhpifhfhnbcnnmlnnlbemlbdbojng",
+                     "type": 1
+                  },
+                  {
+                     "ephemeral_mode": 0,
+                     "id": "ndiknakfegejmadcnjeledgcllaobkcl",
+                     "kiosk_app_id": "ndiknakfegejmadcnjeledgcllaobkcl",
+                     "type": 1
+                  }
+               ]
+            },
+            "DeviceLoginScreenDefaultHighContrastEnabled": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": false
+            },
+            "DeviceLoginScreenDefaultLargeCursorEnabled": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": false
+            },
+            "DeviceLoginScreenDefaultScreenMagnifierType": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": 0
+            },
+            "DeviceLoginScreenDefaultSpokenFeedbackEnabled": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": false
+            },
+            "DeviceLoginScreenDomainAutoComplete": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": "student.gilmerschools.com"
+            },
+            "DeviceLoginScreenGeolocationAccessLevel": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "sourceEnterpriseDefault",
+               "value": 1
+            },
+            "DeviceLoginScreenInputMethods": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": [
+                  "xkb:us::eng"
+               ]
+            },
+            "DeviceLoginScreenLocales": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": [
+                  "en-US"
+               ]
+            },
+            "DeviceMetricsReportingEnabled": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": false
+            },
+            "DeviceMinimumVersion": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": {
+                  "requirements": [
+                     {
+                        "aue_warning_period": 0,
+                        "chromeos_version": "16640",
+                        "warning_period": 0
+                     }
+                  ]
+               }
+            },
+            "DeviceOpenNetworkConfiguration": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": "{\n   \"NetworkConfigurations\": [ {\n      \"GUID\": \"GCSS-Chrome-Wifi\",\n      \"Name\": \"GCSS-Chrome\",\n      \"ProxySettings\": {\n         \"Type\": \"Direct\"\n      },\n      \"StaticIPConfig\": {\n      },\n      \"Type\": \"WiFi\",\n      \"WiFi\": {\n         \"AutoConnect\": true,\n         \"HiddenSSID\": false,\n         \"Passphrase\": \"********\",\n         \"SSID\": \"GCSS-Chrome\",\n         \"Security\": \"WPA-PSK\"\n      }\n   }, {\n      \"GUID\": \"GCSS-KAJEET-WPA-PSK\",\n      \"Name\": \"GCSS-KAJEET\",\n      \"ProxySettings\": {\n         \"Type\": \"Direct\"\n      },\n      \"Type\": \"WiFi\",\n      \"WiFi\": {\n         \"AutoConnect\": true,\n         \"HiddenSSID\": false,\n         \"Passphrase\": \"********\",\n         \"SSID\": \"GCSS-KAJEET\",\n         \"Security\": \"WPA-PSK\"\n      }\n   }, {\n      \"GUID\": \"KajeetSmartbus-Wifi\",\n      \"Name\": \"KajeetSmartbus\",\n      \"ProxySettings\": {\n         \"Type\": \"Direct\"\n      },\n      \"StaticIPConfig\": {\n      },\n      \"Type\": \"WiFi\",\n      \"WiFi\": {\n         \"AutoConnect\": true,\n         \"HiddenSSID\": false,\n         \"Passphrase\": \"********\",\n         \"SSID\": \"KajeetSmartbus\",\n         \"Security\": \"WPA-PSK\"\n      }\n   } ]\n}\n"
+            },
+            "DevicePrinters": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": {
+                  "hash": "e43f6fa92b23fd5d1b42116cf6da888c0cd16d1ab7a20856e6b066004676acd4",
+                  "url": "https://storage.googleapis.com/chromeos-mgmt/0gjdgxs4chqjy3/UserPrinter/e6fefe61-eef8-4436-814c-dca2a3e95017"
+               }
+            },
+            "DevicePrintersAccessMode": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": 1
+            },
+            "DevicePrintersAllowlist": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": [
+                  "5254259"
+               ]
+            },
+            "DeviceReportNetworkEvents": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": false
+            },
+            "DeviceReportRuntimeCounters": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": false
+            },
+            "DeviceRollbackToTargetVersion": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": 1
+            },
+            "DeviceShowUserNamesOnSignin": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": false
+            },
+            "DeviceSystemWideTracingEnabled": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "sourceEnterpriseDefault",
+               "value": false
+            },
+            "DeviceTargetVersionPrefix": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": ""
+            },
+            "DeviceUnaffiliatedCrostiniAllowed": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": false
+            },
+            "DeviceUpdateAllowedConnectionTypes": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": [
+                  "ethernet",
+                  "wifi"
+               ]
+            },
+            "DeviceUpdateHttpDownloadsEnabled": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": false
+            },
+            "DeviceUserAllowlist": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": "********"
+            },
+            "DeviceWiFiFastTransitionEnabled": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": true
+            },
+            "DnsOverHttpsMode": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": "off"
+            },
+            "EasyUnlockAllowed": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": false
+            },
+            "EmojiPickerGifSupportEnabled": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": false
+            },
+            "EmojiSuggestionEnabled": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": false
+            },
+            "EnableMediaRouter": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": false
+            },
+            "EnableSyncConsent": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": false
+            },
+            "ExtensionInstallAllowlist": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": [
+                  "aapbdbdomjkkjkaonfhkkikfgjllcleb",
+                  "aohghmighlieiainnegkcijnfilokake",
+                  "apdfllckaahabafndbhieahigkjlhalf",
+                  "becdplfalooflanipjoblcmpaekkbbhe",
+                  "compdaiogbfdpildfbleipdcglmmlojo",
+                  "dhgmfcabdnkbdhelnooodefedbilcpho",
+                  "dhhclfjehmpacimcdknijodpjpmppkii",
+                  "dncgedbnidfkppmdgfgidcepclnokpkb",
+                  "ecnphlgnajanjnkcmbpancdjoidceilk",
+                  "enfolipbjmnmleonhhebhalojdpcpdoo",
+                  "feepmdlmhplaojabeoecaobfmibooaid",
+                  "fogjeanjfbiombghnmkmmophfeccjdki",
+                  "fpmapakogndmenjcfoajifaaonnkpkei",
+                  "ghbmnnjooekpmoecnnnilnnbdlolhkhi",
+                  "haldlgldplgnggkjaafhelgiaglafanh",
+                  "hfhhnacclhffhdffklopdkcgdhifgngh",
+                  "hhlhjgianpocpoppaiihmlpgcoehlhio",
+                  "hjngolefdpdnooamgdldlkjgmdcmcjnc",
+                  "hmffdimoneaieldiddcmajhbjijmnggi",
+                  "hopfkembkmkllehkacjjbncmpdnnlogg",
+                  "ifajfiofeifbbhbionejdliodenmecna",
+                  "ifgehbglgmidafhhdcopacejknmcmhcd",
+                  "ihidolefpgnimlmgfljonacidpkmbhcl",
+                  "iljojpiodmlhoehoecppliohmplbgeij",
+                  "inoeonmfapjbbkmdafoankkfajkcphgd",
+                  "jgfbgkjjlonelmpenhpfeeljjlcgnkpe",
+                  "jlhmfgmfgeifomenelglieieghnjghma",
+                  "jlicenjopjaekpajgmojmjgkeblbcpdh",
+                  "johiffgefcnfiddcakohlcpebgpidnji",
+                  "jpefilfhkgmlopkbbbbhlmmcdnicmfab",
+                  "kfkohpkagbjoncihbogfnjnddimfbgea",
+                  "lfhlekccjamfkfmjgnpbdjpecanfbjkl",
+                  "lfocmpnhekkjihmaamnamanadabiojan",
+                  "lijhjhlnfifgoabbihoobnfapogkcjgk",
+                  "lnmengjdnfjbochkdkcjbbpildacancp",
+                  "mfhehppjhmmnlfbbopchdfldgimhfhfk",
+                  "mknheejpeffammgcbacfciaeealbclod",
+                  "mloajfnmjckfjbeeofcdaecbelnblden",
+                  "mmeijimgabbpbgpdklnllpncmdofkcpn",
+                  "neagmanoonoaijlnipjppnjknalpodmi",
+                  "nenibigflkdikhamlnekfppbganmojlg",
+                  "nnodfkaddobobljgmbfkdehclgknngbo",
+                  "oacindbdmlbdeidohafnfocfckkhjlbg",
+                  "pcblbflgdkdfdjpjifeppkljdnaekohj",
+                  "pjkljhegncpnkpknbcohdijeoejaedia"
+               ]
+            },
+            "ExtensionInstallBlocklist": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": [
+                  "*"
+               ]
+            },
+            "ExtensionInstallForcelist": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": [
+                  "becdplfalooflanipjoblcmpaekkbbhe;https://clients2.google.com/service/update2/crx",
+                  "ecnphlgnajanjnkcmbpancdjoidceilk;https://clients2.google.com/service/update2/crx",
+                  "ghbmnnjooekpmoecnnnilnnbdlolhkhi;https://clients2.google.com/service/update2/crx",
+                  "haldlgldplgnggkjaafhelgiaglafanh;https://goguardian.com/ext/m.xml",
+                  "ihidolefpgnimlmgfljonacidpkmbhcl;https://clients2.google.com/service/update2/crx",
+                  "iljojpiodmlhoehoecppliohmplbgeij;https://clients2.google.com/service/update2/crx",
+                  "jgfbgkjjlonelmpenhpfeeljjlcgnkpe;https://clients2.google.com/service/update2/crx",
+                  "johiffgefcnfiddcakohlcpebgpidnji;https://cdn.imp.contentkeeper.net/clients/production/chrome/update-manifest.xml",
+                  "jpefilfhkgmlopkbbbbhlmmcdnicmfab;https://goguardian.com/licenses/update.php",
+                  "mfhehppjhmmnlfbbopchdfldgimhfhfk;https://clients2.google.com/service/update2/crx",
+                  "mknheejpeffammgcbacfciaeealbclod;https://clients2.google.com/service/update2/crx",
+                  "nnodfkaddobobljgmbfkdehclgknngbo;https://extensions.kamihq.com/chrome/manifest.xml?deployment_id=PZtNxDgeCptrSFN3"
+               ]
+            },
+            "ExtensionSettings": {
+               "error": "Error at ExtensionSettings.becdplfalooflanipjoblcmpaekkbbhe.runtime_allowed_hosts: Invalid URL.",
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": {
+                  "allahmdcdojnlikmpkdpcopgmjfdafch": {
+                     "blocked_permissions": []
+                  },
+                  "aohghmighlieiainnegkcijnfilokake": {
+                     "toolbar_pin": "force_pinned"
+                  },
+                  "apdfllckaahabafndbhieahigkjlhalf": {
+                     "toolbar_pin": "force_pinned"
+                  },
+                  "becdplfalooflanipjoblcmpaekkbbhe": {
+                     "runtime_allowed_hosts": [
+                        " https://gopher-buddy-prod.appspot.com"
+                     ]
+                  },
+                  "cgbbbjmgdpnifijconhamggjehlamcif": {
+                     "blocked_permissions": [],
+                     "runtime_allowed_hosts": [
+                        "https://gopher-buddy-prod.appspot.com"
+                     ]
+                  },
+                  "ecnphlgnajanjnkcmbpancdjoidceilk": {
+                     "toolbar_pin": "force_pinned"
+                  },
+                  "elmgohdonjdampbcgefphnlchgocpaij": {
+                     "installation_mode": "removed"
+                  },
+                  "ihidolefpgnimlmgfljonacidpkmbhcl": {
+                     "blocked_permissions": []
+                  },
+                  "iljojpiodmlhoehoecppliohmplbgeij": {
+                     "toolbar_pin": "force_pinned"
+                  },
+                  "johiffgefcnfiddcakohlcpebgpidnji": {
+                     "blocked_permissions": [],
+                     "runtime_blocked_hosts": [
+                        "http://seterra.com",
+                        "http://geoguessr.com"
+                     ],
+                     "toolbar_pin": "force_pinned"
+                  },
+                  "jpefilfhkgmlopkbbbbhlmmcdnicmfab": {
+                     "blocked_permissions": []
+                  },
+                  "mfhehppjhmmnlfbbopchdfldgimhfhfk": {
+                     "toolbar_pin": "force_pinned"
+                  },
+                  "mknheejpeffammgcbacfciaeealbclod": {
+                     "toolbar_pin": "force_pinned"
+                  },
+                  "nnodfkaddobobljgmbfkdehclgknngbo": {
+                     "override_update_url": true,
+                     "toolbar_pin": "force_pinned"
+                  },
+                  "pjkljhegncpnkpknbcohdijeoejaedia": {
+                     "toolbar_pin": "force_pinned"
+                  }
+               }
+            },
+            "FastPairEnabled": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": false
+            },
+            "FocusModeSoundsEnabled": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": "disabled"
+            },
+            "ForceGoogleSafeSearch": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": true
+            },
+            "ForceYouTubeRestrict": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": 2
+            },
+            "FullRestoreEnabled": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": true
+            },
+            "FullRestoreMode": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": 1
+            },
+            "GenAiDefaultSettings": {
+               "info": "This policy is controlling the default behavior of the following policies: HelpMeWriteSettings, CreateThemesSettings, DevToolsGenAiSettings, HistorySearchSettings, TabCompareSettings, AutomatedPasswordChangeSettings, AutofillGenAiSettings, AutofillPredictionSettings, GenAIWallpaperSettings, GenAIVcBackgroundSettings, HelpMeReadSettings, HelpMeWriteSettings, GenAIPhotoEditingSettings, GenAISmartGroupingSettings, GenAiChromeOsSmartActionsSettings, GenAIInlineImageSettings, AIModeSettings, ThirdPartyAiChatSettings, GeminiSettings, VoiceTypingSettings, TryOnYouSettings, SearchContentSharingSettings",
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": 2
+            },
+            "GoogleWorkspaceCloudUpload": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": "disallowed"
+            },
+            "HeartbeatEnabled": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": false
+            },
+            "IncognitoModeAvailability": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": 1
+            },
+            "InstantTetheringAllowed": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": false
+            },
+            "KioskCRXManifestUpdateURLIgnored": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": true
+            },
+            "LensDesktopNTPSearchEnabled": {
+               "deprecated": true,
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": false
+            },
+            "LensOnGalleryEnabled": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": false
+            },
+            "LensOverlaySettings": {
+               "deprecated": true,
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": 1
+            },
+            "LensRegionSearchEnabled": {
+               "deprecated": true,
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": false
+            },
+            "LidCloseAction": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": 0
+            },
+            "LoginAuthenticationBehavior": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": 0
+            },
+            "LoginDisplayPasswordButtonEnabled": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": false
+            },
+            "MicrosoftOfficeCloudUpload": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": "disallowed"
+            },
+            "MicrosoftOneDriveAccountRestrictions": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": [
+                  "organizations"
+               ]
+            },
+            "MicrosoftOneDriveMount": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": "disallowed"
+            },
+            "NTLMShareAuthenticationEnabled": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": false
+            },
+            "NTPCustomBackgroundEnabled": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": true
+            },
+            "NearbyShareAllowed": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": false
+            },
+            "NetBiosShareDiscoveryEnabled": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": false
+            },
+            "NetworkPredictionOptions": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": 2
+            },
+            "NetworkThrottlingEnabled": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": {
+                  "download_rate_kbits": 0,
+                  "enabled": false,
+                  "upload_rate_kbits": 0
+               }
+            },
+            "OpenNetworkConfiguration": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": "{\n   \"Certificates\": [ {\n      \"GUID\": \"{1691336d-6998-4406-af60-9da76e152cdb}\",\n      \"TrustBits\": [ \"Web\" ],\n      \"Type\": \"Authority\",\n      \"X509\": \"-----BEGIN CERTIFICATE-----\\r\\nMIIDtTCCAp2gAwIBAgIQceriA2pnr6ROFd/OBlRYNzANBgkqhkiG9w0BAQsFADBh\\r\\nMRMwEQYKCZImiZPyLGQBGRYDY29tMR0wGwYKCZImiZPyLGQBGRYNZ2lsbWVyc2No\\r\\nb29sczErMCkGA1UEAxMiZ2lsbWVyc2Nob29scy1BVE8tRk9SVElDTElFTlQtQ0Et\\r\\nMTAeFw0xOTA5MzAxMjU2MDZaFw0yNDA5MzAxMzA2MDVaMGExEzARBgoJkiaJk/Is\\r\\nZAEZFgNjb20xHTAbBgoJkiaJk/IsZAEZFg1naWxtZXJzY2hvb2xzMSswKQYDVQQD\\r\\nEyJnaWxtZXJzY2hvb2xzLUFUTy1GT1JUSUNMSUVOVC1DQS0xMIIBIjANBgkqhkiG\\r\\n9w0BAQEFAAOCAQ8AMIIBCgKCAQEAz3YkSn1YovOSR3SIyOx+tLmQjBM38te6n3UQ\\r\\n7omPDjkfZsvVOgrSV0UQfYSdSEFuErquK/ZshiVEofHprUY6mWAcHnlwV5vKExIz\\r\\nqeAOuh9piPWIPpBqINNJImqjCr/e8u0uvw3EVSonMH3jdqaOoEsAjyz6XvSMlq31\\r\\ndB3szDvYX4q/bh3U6Dy9ae58E39n3gJR/H7mFlY+KYca5WminHfZOm2jgmSvMuza\\r\\nxBAlh/yMMeGm/vFZaM7/FNU7e0s6xj5wWB1IHemTwhKb9rkm3GcDOjes51AIEzXA\\r\\nHDU+UdiPaGy+AH9pLmFwktmYeY6gZg4TP3yz1xIgJcCHSVq9fQIDAQABo2kwZzAT\\r\\nBgkrBgEEAYI3FAIEBh4EAEMAQTAOBgNVHQ8BAf8EBAMCAYYwDwYDVR0TAQH/BAUw\\r\\nAwEB/zAdBgNVHQ4EFgQUXjos560d3Voc4tEGONv1fTM0OsQwEAYJKwYBBAGCNxUB\\r\\nBAMCAQAwDQYJKoZIhvcNAQELBQADggEBADJxEkGQl9wV678f4pWK9GbiFlWLpiER\\r\\nxwLS/gLv1ZGp1cJ4kAvVxsQ8GXPnjMU0HiN9E6CrDLU/jm3HJvo0lrnBa4tpkpO1\\r\\n0RnKpuWiSVcydrVOgyFk6nqI2pos+N+vnT0PBOGTyifIepk3d83QqAspEn85DkBF\\r\\nKJ74aDipI5+dMMqYy52CT5cu58ttor4yQrjXUnrVJa+qmrlSQNVKuSw6ZurzY85x\\r\\nNUuhOBiTbkLNKy4lBe7XTizogYeWkokfMz3MM2Op2jMuFOIG40vW+7s/9q/HFozy\\r\\n7UwMJnjV0YhYP9vuMMVzdBh1HvwYP4GVl8Abnu+VJ+fUetFoiyE0Ozg=\\r\\n-----END CERTIFICATE-----\"\n   }, {\n      \"GUID\": \"{5aa0862e-cda7-401a-bf5e-c90b16a8b2d1}\",\n      \"TrustBits\": [ \"Web\" ],\n      \"Type\": \"Authority\",\n      \"X509\": \"-----BEGIN CERTIFICATE-----\\nMIICFDCCAbmgAwIBAgIJAJ1hJ2MAW5S5MAoGCCqGSM49BAMCMGYxCzAJBgNVBAYT\\nAkFVMRYwFAYDVQQKDA1Db250ZW50S2VlcGVyMT8wPQYDVQQDDDZDb250ZW50S2Vl\\ncGVyIEV4cHJlc3MgQ0EgR2lsbWVyQ291bnR5U2Nob29scyAoNzk2MzcxNSkwHhcN\\nMjQwNzMwMTczNDMyWhcNMzQwNzI4MTczNDMyWjBmMQswCQYDVQQGEwJBVTEWMBQG\\nA1UECgwNQ29udGVudEtlZXBlcjE/MD0GA1UEAww2Q29udGVudEtlZXBlciBFeHBy\\nZXNzIENBIEdpbG1lckNvdW50eVNjaG9vbHMgKDc5NjM3MTUpMFkwEwYHKoZIzj0C\\nAQYIKoZIzj0DAQcDQgAEo1/XIQMxTxEM1/Pj9hM5v8iPxnP3hsGwUotn0o5/o175\\n8FwezES5dbWJKtIioQK+4Mo2Nu9gs7EvoRjq+v2ifaNQME4wHQYDVR0OBBYEFEvN\\nFkNexWoDPodHoyyBwzZgc74aMB8GA1UdIwQYMBaAFEvNFkNexWoDPodHoyyBwzZg\\nc74aMAwGA1UdEwQFMAMBAf8wCgYIKoZIzj0EAwIDSQAwRgIhAKNTIYNsogEcT+Zh\\nkJjbkvWAOY7qVormzKGlvImySFHhAiEAm4Qbel/tB1DgrC9FV45gHv3pvo9ahJxO\\njtVUzJJqSJk=\\n-----END CERTIFICATE-----\"\n   }, {\n      \"GUID\": \"{7b487f81-afdb-48c2-8bcb-29001903e8cf}\",\n      \"TrustBits\": [ \"Web\" ],\n      \"Type\": \"Authority\",\n      \"X509\": \"-----BEGIN CERTIFICATE-----\\nMIIF1zCCBL+gAwIBAgIJAMgfKoinXr23MA0GCSqGSIb3DQEBCwUAMIHpMQswCQYD\\nVQQGEwJBVTEMMAoGA1UECBMDQUNUMREwDwYDVQQHEwhDYW5iZXJyYTEjMCEGA1UE\\nChMaQ29udGVudEtlZXBlciBUZWNobm9sb2dpZXMxGjAYBgNVBAsTEUNvbnRlbnRL\\nZWVwZXIgV2ViMTswOQYDVQQDEzJDb250ZW50S2VlcGVyIEFwcGxpYW5jZSBDQSAo\\nR2lsbWVyIENvdW50eSBTY2hvb2xzKTE7MDkGA1UdERMyQ29udGVudEtlZXBlciBB\\ncHBsaWFuY2UgQ0EgKEdpbG1lciBDb3VudHkgU2Nob29scykwHhcNMjAwMzI2MjIx\\nOTI1WhcNMzAwMzI0MjIxOTI1WjCB6TELMAkGA1UEBhMCQVUxDDAKBgNVBAgTA0FD\\nVDERMA8GA1UEBxMIQ2FuYmVycmExIzAhBgNVBAoTGkNvbnRlbnRLZWVwZXIgVGVj\\naG5vbG9naWVzMRowGAYDVQQLExFDb250ZW50S2VlcGVyIFdlYjE7MDkGA1UEAxMy\\nQ29udGVudEtlZXBlciBBcHBsaWFuY2UgQ0EgKEdpbG1lciBDb3VudHkgU2Nob29s\\ncykxOzA5BgNVHRETMkNvbnRlbnRLZWVwZXIgQXBwbGlhbmNlIENBIChHaWxtZXIg\\nQ291bnR5IFNjaG9vbHMpMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA\\nzwylPdXLECuAS5QFD5GoGWKoH06lsXKtFX0aGcHqs3iORWPzkBnDXR0RhhUSTCsi\\nL3lSY0XYutsaD6nE8SF57x/azv4iAfn2R0zK1xVGFKa5ngzXpMRBZiRYYFYirrjb\\nYPNMIaduJ52tnm526469zff/1nglDIRmoqCoBqnutHCpr72PYXXHitSL4yn3p43g\\nXmN3sWiRG9fOaZzD0/9t9rMEDwgNignY/gzOUAzrHh2ulJnF7+1dLaH4642nRmfX\\nXtV6wHBjNc84akp3alAhA4TK5Ge4QUGCQJUqT2gl7lAt+u5pzzBQaB1ypKwRVcHc\\nUZXfPQ+P/cpHqf3k7wc4MQIDAQABo4IBfjCCAXowHQYDVR0OBBYEFBrzDSAfxnJ7\\nxojsAosoOj0Tbqg1MBIGA1UdEwEB/wQIMAYBAf8CAQAwDgYDVR0PAQH/BAQDAgEG\\nMBEGCWCGSAGG+EIBAQQEAwICBDCCASAGA1UdIwSCARcwggETgBQa8w0gH8Zye8aI\\n7AKLKDo9E26oNaGB76SB7DCB6TELMAkGA1UEBhMCQVUxDDAKBgNVBAgTA0FDVDER\\nMA8GA1UEBxMIQ2FuYmVycmExIzAhBgNVBAoTGkNvbnRlbnRLZWVwZXIgVGVjaG5v\\nbG9naWVzMRowGAYDVQQLExFDb250ZW50S2VlcGVyIFdlYjE7MDkGA1UEAxMyQ29u\\ndGVudEtlZXBlciBBcHBsaWFuY2UgQ0EgKEdpbG1lciBDb3VudHkgU2Nob29scykx\\nOzA5BgNVHRETMkNvbnRlbnRLZWVwZXIgQXBwbGlhbmNlIENBIChHaWxtZXIgQ291\\nbnR5IFNjaG9vbHMpggkAyB8qiKdevbcwDQYJKoZIhvcNAQELBQADggEBAAozt0sw\\nl3+Vn9P/fIPE4S2Xc7K5ebMheHs3+ilptANZf4fF2Uc//iTecA8GQWeTEOwat0ao\\nZAYHEnETkT+exQHv5DefD+yL9+VGtwSAf6cxZuA3jpIN+KNIf0A5SNeqXmTMMCzk\\nedif05ZeSoETG47pAuVUrp6TOX02qqNN/EwHkeQ6YLtDHyXu03QdYQu/o7N1TiE7\\nF0/S1VDeSfK7vdf3rgeTW0lkftAeFH9cMWs4lLDoDdHv9MWF7dB1P3FmsZgfT7p/\\nH5oSEcLAT8eP9TXLkUe2MeMmIw2Eu/M0tVTRmLooRJ0NBjuTGE5o7yPHPxA1BpyL\\nxdc5Vw78FWPJ60s=\\n-----END CERTIFICATE-----\"\n   }, {\n      \"GUID\": \"{98532c9a-3c9c-43ee-ab29-a2590cc1acc8}\",\n      \"TrustBits\": [ \"Web\" ],\n      \"Type\": \"Authority\",\n      \"X509\": \"-----BEGIN CERTIFICATE-----\\nMIIFvTCCA6WgAwIBAgIURmwh+Z1viiMokvAcUAgvf5stMogwDQYJKoZIhvcNAQEL\\nBQAwbjELMAkGA1UEBhMCVVMxEDAOBgNVBAgMB0dlb3JnaWExEDAOBgNVBAcMB0Vs\\nbGlqYXkxDzANBgNVBAoMBkdpbG1lcjELMAkGA1UECwwCSVQxHTAbBgNVBAMMFGNh\\nLmdpbG1lcnNjaG9vbHMuY29tMB4XDTE5MDkxMjE4MDgzN1oXDTIyMDcwMjE4MDgz\\nN1owbjELMAkGA1UEBhMCVVMxEDAOBgNVBAgMB0dlb3JnaWExEDAOBgNVBAcMB0Vs\\nbGlqYXkxDzANBgNVBAoMBkdpbG1lcjELMAkGA1UECwwCSVQxHTAbBgNVBAMMFGNh\\nLmdpbG1lcnNjaG9vbHMuY29tMIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKC\\nAgEAm2decVpDjkHJ3J3S75KIAQjrnWkZydpOacrzr1eRnYFYo8TKqKhbznxeZi01\\nTZECHmZGHsh3Y1c8nRo8qnbO8j5SqSl6k38VTqIb/wIZW0X6p3NTnitfO4ceZYZe\\nCpHJq2Nrtz+SUQkms+SpZmgpEN7ntjXUo9Bzj0q7+KCAcntzvNVrgNJnRSc549tN\\nMbSu9ipJlMpOjaUtTX4V4QJ63RJtTG+pdQ6Jm+oyvtctFZxmCVS3rifxE8FdT8CY\\nJJZmQwsPB0OpIenrVt4AGt41THV/LB1aX/94I17JVDnkvt737FdVHFSD6UgoB2/U\\nS8+hTeS+MNhW+/TMK3Ng2tMcdJjyAYL0gxvt7UTXuZN86aHKA062kn3FOdM6Y+YQ\\nzQh2jANV6hIPOduBu8o0p9zToojx8q0vDBulz1I2gwB941TRSBx8FPZsAckwP0ZO\\nEImzXUl5H9T7cgZU3KylMhWb4OOX0g4ijcbfDRJshHS5QO5ITdRjajrhU7FBv2dd\\nx+7AlsEpN4Zz362Lw3jfgJDD8MwdkZAK6OhM9oXmrnsLe5vcHn8vIIoB33Moy/XQ\\n8r7paexePyIc2iYl6nJJhYs69SjA8srVCVfavQJ+cdKzGwKdZNJ/PNhoiF2qW8pA\\nX897TM3/WQkRnXunlAEwIcmbtIFcp2MIEt2D2ouHa/j6Hc8CAwEAAaNTMFEwHQYD\\nVR0OBBYEFFcXGvqJffrtviQOEdaWy9nE0vyGMB8GA1UdIwQYMBaAFFcXGvqJffrt\\nviQOEdaWy9nE0vyGMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQELBQADggIB\\nAIEn996MfesxeVMgOUY3T1pziiRrq5Ck8JOOxaPR0a76EYYSOz1fpHpYv73Js+pb\\nT0OQHayOz2aOyk5pLl1fr5GyIhF7ruJU3DiBNLXioxAbo7S0zUkfsuZ7e7UiHjnH\\nP1qFyAHahHYEqF3tB76ya09Q7euB3RsFcVH3LZj7s8WLgt/CnNUp6vWqrOaMMDJj\\n2m1Cwu8xM7wt3Tysy8tQkQsyd/WetZoJ5wskRItTyMnL/BiCFNA+ocKmipA88Lb4\\nR3hif7JnguxTvCXLypiScqh2c4P9XbTh8Ss0DQIAZHC6qp2gI5SqzBpI7PXIe5Xh\\nK2t1shfuHq2AeJEZBgdyvittAUA/F9+c+gy+iFCdPp776fj2OYGlAnJfnQ06i/pR\\nGDqT+LCaCDfNZwEWflCdYm7t9GcwXhbp46cLpo8nZzeJfJax41cX/dgSk5fraTwU\\n4Iy7/ZM4jVXsZa72/QhpVOUii8b8WkLDO2dyoW1DLsmBBsf3dbsWcyAxHurZflDg\\ngsFUEwbLGNFXlPix2vUxiB2b37QQqBtvgKJfwx57YUZCnaC/yMBwZLynCvofo3FL\\n5aMpzfexQw6O4NuYzMpXy2xvuCimpaKbRdY20vrDCgh6JQBDGsuULjQFdeB7fZ4a\\ntBkc4rIL5NqiDX0VGlAhpaMwg95z+JHT4Hgu32d/lZYL\\n-----END CERTIFICATE-----\"\n   }, {\n      \"GUID\": \"{b494d2b1-b1d1-4760-a584-bb46c2683743}\",\n      \"TrustBits\": [ \"Web\" ],\n      \"Type\": \"Authority\",\n      \"X509\": \"-----BEGIN CERTIFICATE-----\\nMIID5jCCAs6gAwIBAgIIVWGlPGUCr34wDQYJKoZIhvcNAQELBQAwgakxCzAJBgNV\\nBAYTAlVTMRMwEQYDVQQIDApDYWxpZm9ybmlhMRIwEAYDVQQHDAlTdW5ueXZhbGUx\\nETAPBgNVBAoMCEZvcnRpbmV0MR4wHAYDVQQLDBVDZXJ0aWZpY2F0ZSBBdXRob3Jp\\ndHkxGTAXBgNVBAMMEEZHNUgwRTM5MTc5MDIwMjcxIzAhBgkqhkiG9w0BCQEWFHN1\\ncHBvcnRAZm9ydGluZXQuY29tMB4XDTE4MDMwMzA1MzgzNFoXDTI4MDMwMzA1Mzgz\\nNFowgakxCzAJBgNVBAYTAlVTMRMwEQYDVQQIDApDYWxpZm9ybmlhMRIwEAYDVQQH\\nDAlTdW5ueXZhbGUxETAPBgNVBAoMCEZvcnRpbmV0MR4wHAYDVQQLDBVDZXJ0aWZp\\nY2F0ZSBBdXRob3JpdHkxGTAXBgNVBAMMEEZHNUgwRTM5MTc5MDIwMjcxIzAhBgkq\\nhkiG9w0BCQEWFHN1cHBvcnRAZm9ydGluZXQuY29tMIIBIjANBgkqhkiG9w0BAQEF\\nAAOCAQ8AMIIBCgKCAQEAyTPx9LFbGScYgFEnixcVD939mILca7k4UeKBWQjSB6J9\\nlkHTqnMGsJ1bTO+E5Y/PXzpgHQS3cWE523ayxdqCpPWQd9U11kIM+KIizfkO6mSH\\ncqJFyLVeyH6s47BHwc4H4BvNZr2PFI5oywR+Fxz1+KGTElro8FA01R86GTXdlEIk\\n4Xs7ekcbHF+cWQDMMA5sZ3QxLOSUKiogzZC/2DPB0XUDkhK08I4TzO3uY9dy/WdW\\ngDxGFPH0X6edm5UUAKNqg+qyvNotlFzoFdcU8G2gMZMzbG3GNzkWhjR94NMjJBR0\\nqAB6SYwKU5XDaNRb/zxHRCqCEFmWX36DUiWagsFmYQIDAQABoxAwDjAMBgNVHRME\\nBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBAQBcgLP952Gxbmhk3a0y+7FneguXIz5Q\\n4BJuk1v8SG0sAMRzsIISbzLrpMQtGo0ONHgl4ijKfUi33fTpFtySu+NgxiX134Sl\\nuxIcXQ4Ddw8akr4+bqvb4BABYEoHZHEAtc4f6kpq9DoACLNrUYvQtLomwFReqhGy\\n13q255vFg5ilkuAO4Uyqev1yOGYFqbdwgtNMZv2vLlPIXVnjG/GasRv7hL94lTdE\\nO/FwW8CdBiDJ6vDDVVKWVWz/BJtyGCp78Q1Hh7XgX/g9w9NOAx9JxI+WK3f+JzCq\\nFbMuC0L8fhBDm3Ybk2PNiYrIR2wVcZS/mdUKW4Vz52IGRBVbJBWzShYq\\n-----END CERTIFICATE-----\"\n   }, {\n      \"GUID\": \"{ca995fc2-12c2-4f37-b86e-e18ca83729a0}\",\n      \"TrustBits\": [ \"Web\" ],\n      \"Type\": \"Authority\",\n      \"X509\": \"-----BEGIN CERTIFICATE-----\\nMIID8DCCAtigAwIBAgIIEwgYFw3wUEkwDQYJKoZIhvcNAQELBQAwga4xCzAJBgNV\\nBAYTAlVTMRMwEQYDVQQIDApDYWxpZm9ybmlhMRIwEAYDVQQHDAlTdW5ueXZhbGUx\\nETAPBgNVBAoMCEZvcnRpbmV0MR4wHAYDVQQLDBVDZXJ0aWZpY2F0ZSBBdXRob3Jp\\ndHkxHjAcBgNVBAMMFUZvcnRpbmV0IFVudHJ1c3RlZCBDQTEjMCEGCSqGSIb3DQEJ\\nARYUc3VwcG9ydEBmb3J0aW5ldC5jb20wHhcNMTgwMzAzMDUzODM0WhcNMjgwMzAz\\nMDUzODM0WjCBrjELMAkGA1UEBhMCVVMxEzARBgNVBAgMCkNhbGlmb3JuaWExEjAQ\\nBgNVBAcMCVN1bm55dmFsZTERMA8GA1UECgwIRm9ydGluZXQxHjAcBgNVBAsMFUNl\\ncnRpZmljYXRlIEF1dGhvcml0eTEeMBwGA1UEAwwVRm9ydGluZXQgVW50cnVzdGVk\\nIENBMSMwIQYJKoZIhvcNAQkBFhRzdXBwb3J0QGZvcnRpbmV0LmNvbTCCASIwDQYJ\\nKoZIhvcNAQEBBQADggEPADCCAQoCggEBAKdN5YHEkErtzthaT7Q65r73/Rzv+1F3\\nxTMUHt23aqheTOYeoYb1de9m1PYSEs5PLX52n1oIqOjm4tYm/RzYgYRQryoAE4K6\\nqPV+V0D6NfbFHdRV0ElMRj/nKtivrLAEWFqups0iE5+ZDGIhFxXU85PfqceWqA5R\\n16qpFeZXmVrUdCej5/oF8VBC9clzOurYrQTwdDVw7wWis0KthsnvULA3bq0AYDGM\\nnA4ypJxs2QUFyDfJBHG2Fiz2xFE/olENREH2qxIPErbs/dtouiwqtxt3Oepjq3qs\\nlb6bzAWorJxqLvuDelO5mcivbJct1h2Pf8G6RyN9SGGFyfPw/BbvZO0CAwEAAaMQ\\nMA4wDAYDVR0TBAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAQEABKvNjP2sPNPvqsxI\\nGrvCWnAO+RZFilkNDMKStoCF5rW6T0XqVgGoTVKNIz+6y5aa590qRRE35wkiGiOg\\nC9TB/7yHHBLjIeu2lRcs3uf1BuiXE9PBkD3aqxYU60wu7km6s327m98GH0NinZc6\\nWFh5Fw7L5/wRrIqeOUGwaTobVej9IlzauLvEoXqPoL6IXGhSXsAwzBoHl31xW8nJ\\n+xsT2Fvwvf8oQS+Y7/XXps4KkJZXizH4AFfOuOGxibJciNlOypjbgSxe46s2pn4f\\nF+hfb87r31b264Ht+pNLuCkCWjUBkO+rXkrdRrSN96OQxHYSi2PAyMlWfLAbDCow\\nBqdfeQ==\\n-----END CERTIFICATE-----\"\n   } ],\n   \"NetworkConfigurations\": [ {\n      \"GUID\": \"GCSS-Chrome-User-Wifi\",\n      \"Name\": \"GCSS-Chrome-User\",\n      \"ProxySettings\": {\n         \"Type\": \"Direct\"\n      },\n      \"StaticIPConfig\": {\n      },\n      \"Type\": \"WiFi\",\n      \"WiFi\": {\n         \"AutoConnect\": true,\n         \"HiddenSSID\": false,\n         \"Passphrase\": \"********\",\n         \"SSID\": \"GCSS-Chrome\",\n         \"Security\": \"WPA-PSK\"\n      }\n   }, {\n      \"GUID\": \"KajeetSmartbus-User-Wifi\",\n      \"Name\": \"KajeetSmartbus-User\",\n      \"ProxySettings\": {\n         \"Type\": \"Direct\"\n      },\n      \"StaticIPConfig\": {\n      },\n      \"Type\": \"WiFi\",\n      \"WiFi\": {\n         \"AutoConnect\": true,\n         \"HiddenSSID\": false,\n         \"Passphrase\": \"********\",\n         \"SSID\": \"KajeetSmartbus\",\n         \"Security\": \"WPA-PSK\"\n      }\n   } ]\n}\n"
+            },
+            "OrcaEnabled": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": false
+            },
+            "OsColorMode": {
+               "level": "recommended",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": "light"
+            },
+            "PhoneHubAllowed": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": false
+            },
+            "PinUnlockAutosubmitEnabled": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": false
+            },
+            "PinnedLauncherApps": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": [
+                  "canvas",
+                  "projector",
+                  "https://docs.google.com/document/installwebapp?usp=admin",
+                  "https://drive.google.com/drive/installwebapp?usp=admin",
+                  "com.mheducation.learningtools.k12",
+                  "com.testsys.DataManager",
+                  "ecnphlgnajanjnkcmbpancdjoidceilk",
+                  "iljojpiodmlhoehoecppliohmplbgeij",
+                  "johiffgefcnfiddcakohlcpebgpidnji",
+                  "mfhehppjhmmnlfbbopchdfldgimhfhfk",
+                  "mknheejpeffammgcbacfciaeealbclod",
+                  "nnodfkaddobobljgmbfkdehclgknngbo",
+                  "https://mail.google.com/mail/installwebapp?usp=admin"
+               ]
+            },
+            "PowerManagementIdleSettings": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": {
+                  "AC": {
+                     "IdleAction": "Suspend"
+                  },
+                  "Battery": {
+                     "IdleAction": "Suspend"
+                  }
+               }
+            },
+            "PresentationScreenDimDelayScale": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": 100
+            },
+            "PrintersBulkAccessMode": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": 1
+            },
+            "PrintersBulkConfiguration": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": {
+                  "hash": "e43f6fa92b23fd5d1b42116cf6da888c0cd16d1ab7a20856e6b066004676acd4",
+                  "url": "https://storage.googleapis.com/chromeos-mgmt/0gjdgxs4chqjy3/UserPrinter/e6fefe61-eef8-4436-814c-dca2a3e95017"
+               }
+            },
+            "PrintingAllowedColorModes": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": "any"
+            },
+            "PrintingSendUsernameAndFilenameEnabled": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": true
+            },
+            "ProjectorEnabled": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": false
+            },
+            "ProxyMode": {
+               "deprecated": true,
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": "direct"
+            },
+            "QuickOfficeForceFileDownloadEnabled": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": false
+            },
+            "QuickUnlockModeAllowlist": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": []
+            },
+            "RebootAfterUpdate": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": true
+            },
+            "RecoveryFactorBehavior": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": false
+            },
+            "ReportArcStatusEnabled": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": true
+            },
+            "ReportCRDSessions": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": false
+            },
+            "ReportDeviceActivityTimes": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": true
+            },
+            "ReportDeviceAudioStatus": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": true
+            },
+            "ReportDeviceAudioStatusCheckingRateMs": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": 900000
+            },
+            "ReportDeviceBacklightInfo": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": false
+            },
+            "ReportDeviceBluetoothInfo": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": false
+            },
+            "ReportDeviceBoardStatus": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": false
+            },
+            "ReportDeviceBootMode": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": true
+            },
+            "ReportDeviceCpuInfo": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": true
+            },
+            "ReportDeviceCrashReportInfo": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": false
+            },
+            "ReportDeviceFanInfo": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": false
+            },
+            "ReportDeviceGraphicsStatus": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": false
+            },
+            "ReportDeviceLoginLogout": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": false
+            },
+            "ReportDeviceMemoryInfo": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": true
+            },
+            "ReportDeviceNetworkConfiguration": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": true
+            },
+            "ReportDeviceNetworkStatus": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": true
+            },
+            "ReportDeviceNetworkTelemetryCollectionRateMs": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": 900000
+            },
+            "ReportDeviceOsUpdateStatus": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": true
+            },
+            "ReportDevicePeripherals": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": false
+            },
+            "ReportDevicePowerStatus": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": false
+            },
+            "ReportDevicePrintJobs": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": false
+            },
+            "ReportDeviceSecurityStatus": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": false
+            },
+            "ReportDeviceSessionStatus": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": true
+            },
+            "ReportDeviceStorageStatus": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": true
+            },
+            "ReportDeviceSystemInfo": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": false
+            },
+            "ReportDeviceTimezoneInfo": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": false
+            },
+            "ReportDeviceUsers": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": true
+            },
+            "ReportDeviceVersionInfo": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": true
+            },
+            "ReportDeviceVpdInfo": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": false
+            },
+            "ReportUploadFrequency": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": 10800000
+            },
+            "RestoreOnStartup": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": 4
+            },
+            "RestoreOnStartupURLs": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": [
+                  "http://classroom.google.com",
+                  "http://gmail.com",
+                  "https://launchpad.classlink.com/gilmer"
+               ]
+            },
+            "SAMLOfflineSigninTimeLimit": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": 1209600
+            },
+            "SaasUsageReportingDomainUrlsForProfiles": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": [
+                  "1password.com",
+                  "acrobat.adobe.com",
+                  "behance.net",
+                  "express.adobe.com",
+                  "firefly.adobe.com",
+                  "illustrator.adobe.com",
+                  "photoshop.adobe.com",
+                  "airfocus.com",
+                  "airtable.com",
+                  "aws.amazon.com",
+                  "awsapps.com",
+                  "anydesk.com",
+                  "anyword.com",
+                  "asana.com",
+                  "atlassian.net",
+                  "jira.com",
+                  "atlassian.com",
+                  "bitbucket.org",
+                  "atlassian.net/wiki",
+                  "bamboohr.com",
+                  "bill.com",
+                  "bing.com",
+                  "box.com",
+                  "canva.com",
+                  "canva.me",
+                  "canva.site",
+                  "character.ai",
+                  "chatgpt.com",
+                  "meraki.com",
+                  "meraki.cisco.com",
+                  "claude.ai",
+                  "anthropic.com",
+                  "clickup.com",
+                  "cloudflare.com",
+                  "cohere.com",
+                  "copilot.microsoft.com",
+                  "copy.ai",
+                  "coupa.com",
+                  "crowdstrike.com",
+                  "cursor.com",
+                  "openai.com/dall-e-3",
+                  "datadoghq.com",
+                  "deepdreamgenerator.com",
+                  "deepai.org",
+                  "deepseek.com",
+                  "docusign.com",
+                  "doubao.com",
+                  "dropbox.com",
+                  "elevenlabs.io",
+                  "mychart.org",
+                  "figma.com",
+                  "five9.com",
+                  "flux1.org",
+                  "freshworks.com",
+                  "gemini.google.com",
+                  "gemini-in-chrome",
+                  "gbin.me",
+                  "gist.github.com",
+                  "github.com",
+                  "github.io",
+                  "mail.google.com",
+                  "gmail.com",
+                  "docs.google.com",
+                  "drive.google.com",
+                  "meet.google.com",
+                  "workspace.google.com",
+                  "grammarly.com",
+                  "greenhouse.io",
+                  "grok.com",
+                  "gusto.com",
+                  "hubspot.com",
+                  "ideogram.ai",
+                  "intercom.com",
+                  "jamf.com",
+                  "jasper.ai",
+                  "knowbe4.com",
+                  "leonardo.ai",
+                  "localtunnel.me",
+                  "logmein.com",
+                  "lucidchart.com",
+                  "lucid.co",
+                  "lucidspark.com",
+                  "lucid.co/lucidspark",
+                  "meta.ai",
+                  "microsoft.com",
+                  "office.com",
+                  "teams.microsoft.com",
+                  "midjourney.com",
+                  "miro.com",
+                  "monday.com",
+                  "netsuite.com",
+                  "ngrok.com",
+                  "nightcafe.studio",
+                  "notebooklm.google.com",
+                  "notion.so",
+                  "okta.com",
+                  "onelogin.com",
+                  "openai.com",
+                  "oracle.com",
+                  "pagerduty.com",
+                  "paloaltonetworks.com",
+                  "pastebin.com",
+                  "perplexity.ai",
+                  "picsart.com",
+                  "quillbot.com",
+                  "recraft.ai",
+                  "replit.com",
+                  "runwayml.com",
+                  "rytr.me",
+                  "salesforce.com",
+                  "send-anywhere.com",
+                  "sentry.io",
+                  "servicenow.com",
+                  "slack.com",
+                  "snowflake.com",
+                  "splunk.com",
+                  "stability.ai",
+                  "stripe.com",
+                  "suno.ai",
+                  "synthesia.io",
+                  "teamviewer.com",
+                  "twilio.com",
+                  "vanta.com",
+                  "wetransfer.com",
+                  "filmora.wondershare.com",
+                  "workday.com",
+                  "writer.com",
+                  "zendesk.com",
+                  "zoom.us",
+                  "zoom.com",
+                  "zoominfo.com",
+                  "zscaler.com"
+               ]
+            },
+            "SafeBrowsingProtectionLevel": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": 1
+            },
+            "SafeSitesFilterBehavior": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": 1
+            },
+            "SecondaryGoogleAccountSigninAllowed": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": false
+            },
+            "ShowAiIntroScreenEnabled": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": false
+            },
+            "ShowCastSessionsStartedByOtherDevices": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": false
+            },
+            "ShowDisplaySizeScreenEnabled": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": false
+            },
+            "ShowFullUrlsInAddressBar": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": false
+            },
+            "ShowGeminiIntroScreenEnabled": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": false
+            },
+            "ShowHumanPresenceSensorScreenEnabled": {
+               "future": true,
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": false
+            },
+            "ShowTouchpadScrollScreenEnabled": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": false
+            },
+            "SmsMessagesAllowed": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": false
+            },
+            "SuggestedContentEnabled": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": false
+            },
+            "SystemTerminalSshAllowed": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": false
+            },
+            "SystemTimezone": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": "America/New_York"
+            },
+            "SystemTimezoneAutomaticDetection": {
+               "level": "mandatory",
+               "scope": "machine",
+               "source": "cloud",
+               "value": 1
+            },
+            "URLAllowlist": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": [
+                  "https://sites.google.com/site/saintpatricksdaybreakout/home"
+               ]
+            },
+            "URLBlocklist": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": [
+                  "chrome://inspect",
+                  "chrome-untrusted://crosh",
+                  "chrome-untrusted://terminal",
+                  "chrome://flags"
+               ]
+            },
+            "UnaffiliatedDeviceArcAllowed": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": false
+            },
+            "UserActivityScreenDimDelayScale": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": 100
+            },
+            "UserBorealisAllowed": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": false
+            },
+            "VideoCaptureAllowed": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": true
+            },
+            "WebAppInstallForceList": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "cloud",
+               "value": [
+                  {
+                     "uninstall_and_replace": [
+                        "aohghmighlieiainnegkcijnfilokake"
+                     ],
+                     "url": "https://docs.google.com/document/installwebapp?usp=admin"
+                  },
+                  {
+                     "uninstall_and_replace": [
+                        "apdfllckaahabafndbhieahigkjlhalf"
+                     ],
+                     "url": "https://drive.google.com/drive/installwebapp?usp=admin"
+                  },
+                  {
+                     "uninstall_and_replace": [
+                        "pjkljhegncpnkpknbcohdijeoejaedia"
+                     ],
+                     "url": "https://mail.google.com/mail/installwebapp?usp=admin"
+                  }
+               ]
+            },
+            "WifiSyncAndroidAllowed": {
+               "level": "mandatory",
+               "scope": "user",
+               "source": "sourceEnterpriseDefault",
+               "value": false
+            }
+         }
+      },
+      "extensionInstall": {
+         "name": "Extension Install Policies",
+         "policies": {}
+      },
+      "extensions": {
+         "ecnphlgnajanjnkcmbpancdjoidceilk": {
+            "forSigninScreen": false,
+            "id": "ecnphlgnajanjnkcmbpancdjoidceilk",
+            "isExtension": true,
+            "name": "Kami for Google Chrome™",
+            "policies": {}
+         },
+         "ghbmnnjooekpmoecnnnilnnbdlolhkhi": {
+            "forSigninScreen": false,
+            "id": "ghbmnnjooekpmoecnnnilnnbdlolhkhi",
+            "isExtension": true,
+            "name": "Google Docs Offline",
+            "policies": {}
+         },
+         "ihidolefpgnimlmgfljonacidpkmbhcl": {
+            "forSigninScreen": false,
+            "id": "ihidolefpgnimlmgfljonacidpkmbhcl",
+            "isExtension": true,
+            "name": "ClassLink Analytics+",
+            "policies": {}
+         },
+         "johiffgefcnfiddcakohlcpebgpidnji": {
+            "forSigninScreen": false,
+            "id": "johiffgefcnfiddcakohlcpebgpidnji",
+            "isExtension": true,
+            "name": "StudentKeeper",
+            "policies": {
+               "proxyDetection": {
+                  "level": "mandatory",
+                  "scope": "user",
+                  "source": "cloud",
+                  "value": {
+                     "mode": "ENABLED"
+                  }
+               },
+               "sk": {
+                  "level": "mandatory",
+                  "scope": "user",
+                  "source": "cloud",
+                  "value": "U2FsdGVkX19c1tladWTwVQHAg1pOqBRYwOaOc71oq4J2ED5HtXBTjxzGo0Jax4vU9piQzjLnsYB8CgmS1D8braRIuSumKlANoYXXFf0m2zo=-MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE9MjUzV67o1VGK/32nb+Akzlw8AUIvLZev8BFtveOvqGygfGMAdt7Zs0Z2aZUmQNbhnyEz1welovWXyh4d2iZbA=="
+               }
+            }
+         },
+         "mknheejpeffammgcbacfciaeealbclod": {
+            "forSigninScreen": false,
+            "id": "mknheejpeffammgcbacfciaeealbclod",
+            "isExtension": true,
+            "name": "Edulastic Kiosk App",
+            "policies": {}
+         },
+         "nnodfkaddobobljgmbfkdehclgknngbo": {
+            "forSigninScreen": false,
+            "id": "nnodfkaddobobljgmbfkdehclgknngbo",
+            "isExtension": true,
+            "name": "Kami Private Chrome Extension",
+            "policies": {
+               "deployment_id": {
+                  "level": "mandatory",
+                  "scope": "user",
+                  "source": "cloud",
+                  "value": "PZtNxDgeCptrSFN3"
+               }
+            }
+         }
+      }
+   },
+   "status": {
+      "device": {
+         "assetId": "2430275",
+         "clientId": "c4cade2c-d362-4c10-877f-4e5bfc098d8d",
+         "directoryApiId": "6b6dc774-1d75-4e88-bcf7-908b110d4075",
+         "enterpriseDomainManager": "gilmerschools.com",
+         "error": false,
+         "gaiaId": "105250506097979753968",
+         "isOffHoursActive": false,
+         "location": "GHS",
+         "policiesPushAvailable": true,
+         "policyDescriptionKey": "statusDevice",
+         "status": "Policy cache OK",
+         "timeSinceLastFetchAttempt": "2 hours ago",
+         "timeSinceLastRefresh": "2 hours ago",
+         "username": "firefly@gilmerschools.com"
+      },
+      "user": {
+         "clientId": "61dbe578-3355-474c-80e7-8b5d310d604f",
+         "domain": "student.gilmerschools.com",
+         "enterpriseDomainManager": "gilmerschools.com",
+         "error": false,
+         "flexOrgWarning": false,
+         "gaiaId": "103088121894156604637",
+         "isAffiliated": true,
+         "policiesPushAvailable": true,
+         "policyDescriptionKey": "statusUser",
+         "profileId": "-LIkFJN4kEXE4GXzGwfuB5IR-ts",
+         "status": "Policy cache OK",
+         "timeSinceLastFetchAttempt": "2 hours ago",
+         "timeSinceLastRefresh": "2 hours ago",
+         "username": "s.seth.polk@student.gilmerschools.com"
+      }
+   },
+   "policyExportTime": "12/15/26, 11:05:21 AM EST"
+}
