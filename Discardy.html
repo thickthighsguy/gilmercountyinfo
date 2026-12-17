@@ -136,7 +136,7 @@
       };
 
       const get = async (name) => {
-        const cleanName = name.replace(/^\.?//, "").split("?")[0];
+        const cleanName = name.replace(/^\.?\//, "").split("?")[0];
         if (!cleanName || cleanName.startsWith("/") || cleanName.split("/").includes(".."))
           throw new Error("Refusing an unsafe repository path.");
         let lastError;
