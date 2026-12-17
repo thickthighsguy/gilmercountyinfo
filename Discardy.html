@@ -1963,6 +1963,27 @@
     const shortcuts = el('div', 'cheat-section'); shortcuts.appendChild(el('div', 'explore-title', 'Keyboard shortcuts'));
     ['Ctrl + K: focus the tab search field.', 'Ctrl + Shift + F: toggle the favorites filter.', 'Escape: close the loader when no tool capture or overlay is active.', 'Ctrl + Backslash: toggle the slides cover.', 'Shift + Enter: use the most recently detected join code in a compatible join field.'].forEach(line => shortcuts.appendChild(el('div', 'diag-entry', line)));
     bodyEl.appendChild(shortcuts);
+
+    const privacy = el('div', 'cheat-section');
+    privacy.appendChild(el('div', 'explore-title', 'Local privacy'));
+    privacy.appendChild(el('div', 'cheat-status', 'The Menu remembers the most recent join code in this browser so Shift + Enter can fill it later. The code is not included in preference backups.'));
+    const clearCode = el('button', 'btn-secondary', 'Clear saved join code');
+    clearCode.disabled = !recentJoinCode;
+    const privacyStatus = el('div', 'cheat-status', recentJoinCode ? 'A join code is currently saved on this device.' : 'No join code is saved.');
+    clearCode.onclick = () => {
+      try {
+        localStorage.removeItem(RECENT_JOIN_CODE_KEY);
+        recentJoinCode = null;
+        preferredJoinCodeInput = null;
+        clearCode.disabled = true;
+        privacyStatus.textContent = 'Saved join code cleared from this browser.';
+        recordAudit('PRIVACY', 'Cleared saved join code');
+      } catch (error) {
+        privacyStatus.textContent = 'Could not clear saved join code: ' + error.message;
+      }
+    };
+    privacy.append(clearCode, privacyStatus);
+    bodyEl.appendChild(privacy);
   };
   const renderDiagnostics = () => {
     const b = bridgeOf();
