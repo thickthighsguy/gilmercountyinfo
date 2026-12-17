@@ -497,6 +497,22 @@
             validate: value => Object.values(value).every(number => Number.isFinite(number) && number >= 0)
           });
           b.live("Experimental.world", () => world, value => { world = value; }, () => role === "solo");
+          // Each experimental title gets a separately scoped solo-run root.
+          for (const gameId of ["fractured", "afterimage", "scrap", "gravity", "floor", "mutation", "backrooms"]) {
+            b.register("Experimental." + gameId,
+              () => role === "solo" && engines[mode]?.id === gameId && world?.players?.[localId]
+                ? world.players[localId] : null,
+              async (value, path, expected) => {
+                const player = world?.players?.[localId];
+                b.requireValue(role === "solo" && engines[mode]?.id === gameId && !!player,
+                  "Open " + gameId + " in solo mode first.");
+                b.requireValue(b.equal(player, expected), "The run changed while editing. Sync and retry.");
+                b.requireValue(value && typeof value === "object" && !Array.isArray(value) &&
+                  Object.keys(value).every(key => Object.prototype.hasOwnProperty.call(player, key)),
+                  "Only fields belonging to this game's current run can be changed.");
+                Object.assign(player, value);
+              }, "Live solo run; scoped to the active game");
+          }
         },
         "discard-browser.js": () => {
           const b = window.__discardInspectorBridge;
@@ -1192,6 +1208,88 @@
           g.slots = Array(42).fill(0); [35, 36, 37].forEach(index => { g.slots[index] = 1; }); g.turn = 1;
         } },
         { l: 'Reset board', p: ['slots'], fn: (g) => { g.slots = Array(42).fill(0); g.turn = 1; } }
+      ] }
+    ] },
+    { id: 'fractured', name: 'Fractured', sections: [
+      { root: 'Experimental.fractured', title: 'Skyline survival', raw: true, fields: [
+        { l: 'Health', p: ['hp'], t: 'num' }, { l: 'Score', p: ['score'], t: 'int' },
+        { l: 'Repair cells', p: ['repair'], t: 'int' }, { l: 'Survival time', p: ['t'], t: 'num' }
+      ], actions: [
+        { l: 'Restore health', p: ['hp'], fn: g => { g.hp = 100; } },
+        { l: '+100K score', p: ['score'], fn: g => { g.score += 100000; } },
+        { l: '+50 repair cells', p: ['repair'], fn: g => { g.repair += 50; } },
+        { l: 'Repair every tile', p: ['tiles'], fn: g => { g.tiles.forEach(t => { t.life = 1; t.timer = 0; }); } }
+      ] }
+    ] },
+    { id: 'afterimage', name: 'Afterimage', sections: [
+      { root: 'Experimental.afterimage', title: 'Neon vault', raw: true, fields: [
+        { l: 'Score', p: ['score'], t: 'int' }, { l: 'Detection', p: ['alert'], t: 'num' },
+        { l: 'Cloak seconds', p: ['cloak'], t: 'num' }, { l: 'Security cooldown', p: ['cd'], t: 'num' }
+      ], actions: [
+        { l: 'Clear detection', p: ['alert'], fn: g => { g.alert = 0; } },
+        { l: 'Cloak for 60 seconds', p: ['cloak'], fn: g => { g.cloak = 60; } },
+        { l: 'Collect all data cores', p: ['cores'], fn: g => { g.cores = []; } },
+        { l: '+1000 score', p: ['score'], fn: g => { g.score += 1000; } }
+      ] }
+    ] },
+    { id: 'scrap', name: 'Scrap Wars', sections: [
+      { root: 'Experimental.scrap', title: 'Salvage rover', raw: true, fields: [
+        { l: 'Hull health', p: ['hp'], t: 'num' }, { l: 'Score', p: ['score'], t: 'int' },
+        { l: 'Scrap', p: ['scrap'], t: 'int' }, { l: 'Armor upgrades', p: ['mods', 0], t: 'int' },
+        { l: 'Cannon upgrades', p: ['mods', 1], t: 'int' }, { l: 'Engine upgrades', p: ['mods', 2], t: 'int' }
+      ], actions: [
+        { l: 'Repair rover', p: ['hp'], fn: g => { g.hp = 100; } },
+        { l: '+50 scrap', p: ['scrap'], fn: g => { g.scrap += 50; } },
+        { l: 'Max all upgrades', p: ['mods'], fn: g => { g.mods = [4, 4, 4]; } },
+        { l: '+1000 score', p: ['score'], fn: g => { g.score += 1000; } }
+      ] }
+    ] },
+    { id: 'gravity', name: 'Gravity Shift', sections: [
+      { root: 'Experimental.gravity', title: 'Gravity chambers', raw: true, fields: [
+        { l: 'Health', p: ['hp'], t: 'num' }, { l: 'Score', p: ['score'], t: 'int' },
+        { l: 'Level', p: ['level'], t: 'int' }, { l: 'X position', p: ['x'], t: 'num' }
+      ], actions: [
+        { l: 'Restore health', p: ['hp'], fn: g => { g.hp = 100; } },
+        { l: '+1000 score', p: ['score'], fn: g => { g.score += 1000; } },
+        { l: 'Collect chamber crystals', p: ['crystals'], fn: g => { g.crystals = []; } },
+        { l: 'Teleport to exit', p: ['x'], fn: g => { g.x = 930; } }
+      ] }
+    ] },
+    { id: 'floor', name: 'One More Floor', sections: [
+      { root: 'Experimental.floor', title: 'Dungeon extraction', raw: true, fields: [
+        { l: 'Health', p: ['hp'], t: 'num' }, { l: 'Floor', p: ['level'], t: 'int' },
+        { l: 'Unbanked loot', p: ['loot'], t: 'int' }, { l: 'Banked loot', p: ['bank'], t: 'int' },
+        { l: 'Score', p: ['score'], t: 'int' }
+      ], actions: [
+        { l: 'Heal', p: ['hp'], fn: g => { g.hp = 100; } },
+        { l: '+1000 unbanked loot', p: ['loot'], fn: g => { g.loot += 1000; } },
+        { l: 'Bank loot + extract', p: ['bank'], fn: g => { g.bank += g.loot; g.loot = 0; g.score = g.bank * 10; g.done = true; g.msg = 'Extracted ' + g.bank + ' treasure'; } }
+      ] }
+    ] },
+    { id: 'mutation', name: 'Mutation', sections: [
+      { root: 'Experimental.mutation', title: 'Evolution profile', raw: true, fields: [
+        { l: 'Health', p: ['hp'], t: 'num' }, { l: 'Score', p: ['score'], t: 'int' },
+        { l: 'DNA', p: ['dna'], t: 'int' }, { l: 'Mass', p: ['mass'], t: 'num' },
+        { l: 'Shell upgrades', p: ['mods', 0], t: 'int' }, { l: 'Jaws upgrades', p: ['mods', 1], t: 'int' },
+        { l: 'Fins upgrades', p: ['mods', 2], t: 'int' }
+      ], actions: [
+        { l: 'Restore health', p: ['hp'], fn: g => { g.hp = 100; } },
+        { l: '+100 DNA', p: ['dna'], fn: g => { g.dna += 100; } },
+        { l: 'Max mass', p: ['mass'], fn: g => { g.mass = 60; } },
+        { l: 'Max all mutations', p: ['mods'], fn: g => { g.mods = [5, 5, 5]; } }
+      ] }
+    ] },
+    { id: 'backrooms', name: 'Backrooms Escape', sections: [
+      { root: 'Experimental.backrooms', title: 'Escape supplies', raw: true, fields: [
+        { l: 'Access cards found', p: ['found'], t: 'int' }, { l: 'Battery', p: ['battery'], t: 'num' },
+        { l: 'Stamina', p: ['stamina'], t: 'num' }, { l: 'Sanity', p: ['sanity'], t: 'num' },
+        { l: 'Coins', p: ['coins'], t: 'int' }, { l: 'Reserve batteries', p: ['reserve'], t: 'int' }
+      ], actions: [
+        { l: 'Restore battery + stamina', p: ['battery'], fn: g => { g.battery = 100; g.stamina = 100; g.flashlight = true; } },
+        { l: 'Restore sanity', p: ['sanity'], fn: g => { g.sanity = 100; } },
+        { l: 'Find all access cards', p: ['found'], fn: g => { g.found = 3; } },
+        { l: 'Teleport to exit', p: ['x'], fn: g => { g.x = g.exit.x; g.y = g.exit.y; } },
+        { l: '+1000 coins', p: ['coins'], fn: g => { g.coins = (g.coins || 0) + 1000; } }
       ] }
     ] },
     { id: 'experimental', name: 'Experimental Games', sections: [
