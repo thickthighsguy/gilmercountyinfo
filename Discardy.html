@@ -867,13 +867,6 @@
       ? 'Google Slides disguise is enabled. Turn off to disable the blur trigger and Ctrl + Backslash shortcut.'
       : 'Google Slides disguise is disabled. Game iframes are unaffected.';
   };
-  iframeSystemToggle.onclick = () => {
-    slidesCoverEnabled = !slidesCoverEnabled;
-    try { localStorage.setItem(slidesCoverKey, slidesCoverEnabled ? '1' : '0'); } catch {}
-    if (!slidesCoverEnabled && slidesCover) toggleSlidesCover();
-    syncIframeSystemToggle();
-    hookStatus.textContent = 'SLIDES COVER ' + (slidesCoverEnabled ? 'ENABLED' : 'DISABLED') + ' :: game iframes unaffected';
-  };
   syncIframeSystemToggle();
 
   // ---------- boot sequence ----------
@@ -2313,21 +2306,42 @@
     if (focusOverlay) overlay.focus();
   };
 
+  // The disguise is a tab-hidden behavior, not a generic window-blur behavior.
+  // Browsers can fire window.blur for clicks into devtools, other windows, and embedded
+  // frames, so only activate after the document is actually hidden.
   const coverOnBlur = () => {
-    if (!slidesCoverEnabled) return;
+    if (!slidesCoverEnabled || !document.hidden) return;
     if (!slidesCover) toggleSlidesCover(false);
     const cover = slidesCover;
+    if (!cover) return;
     cover.returnButton.hidden = true;
     setTimeout(() => {
       if (slidesCover === cover && !document.hidden && cover.overlay.shadowRoot.activeElement === cover.frame)
         cover.returnButton.hidden = false;
     }, 0);
   };
-  window.addEventListener('blur', coverOnBlur);
+  window.addEventListener('blur', () => {
+    // Let the browser update visibilityState before deciding whether this was a tab switch.
+    setTimeout(coverOnBlur, 0);
+  });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) coverOnBlur();
     else if (slidesCover && document.hasFocus()) slidesCover.onFocus();
   });
+
+  // Keep the controller wired beside the implementation so disabling it always
+  // tears down an active cover before the disabled state is displayed.
+  const setSlidesCoverEnabled = (enabled) => {
+    slidesCoverEnabled = Boolean(enabled);
+    try { localStorage.setItem(slidesCoverKey, slidesCoverEnabled ? '1' : '0'); } catch {}
+    if (!slidesCoverEnabled && slidesCover) toggleSlidesCover();
+    syncIframeSystemToggle();
+    hookStatus.textContent = 'SLIDES COVER ' + (slidesCoverEnabled ? 'ENABLED' : 'DISABLED') + ' :: game iframes unaffected';
+  };
+  iframeSystemToggle.addEventListener('click', () => {
+    setSlidesCoverEnabled(!slidesCoverEnabled);
+  });
+  syncIframeSystemToggle();
 
   const interceptedShortcutKeys = new Set();
   for (const type of ['keydown', 'keyup', 'keypress']) {
