@@ -615,14 +615,22 @@
       // version validation. Reloading the loader always pulls the newest main build.
       const menuUpdateCheck = () => {
         "use strict";
-        const parts = v => /^\d+\.\d+\.\d+$/.test(v || "") ? v.split(".").map(Number) : null;
+        const parts = v => /^\\d+\\.\\d+\\.\\d+$/.test(v || "") ? v.split(".").map(Number) : null;
         const newer = (a, b) => {
           const x = parts(a), y = parts(b);
           if (!x || !y) return false;
           for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i];
           return false;
         };
-        const current = () => document.documentElement.dataset.discardVersion || "";
+        const current = () => {
+          const dataVersion = document.documentElement.dataset.discardVersion;
+          if (parts(dataVersion)) return dataVersion;
+          const label = document.querySelector("#authVersionText")?.textContent || "";
+          const labelVersion = label.match(/\\b(\\d+\\.\\d+\\.\\d+)\\b/)?.[1];
+          if (parts(labelVersion)) return labelVersion;
+          const appScript = [...document.scripts].find(s => /app\\.js(?:\\?|$)/.test(s.src));
+          return appScript ? new URL(appScript.src).searchParams.get("v") || "" : "";
+        };
         const style = document.createElement("style");
         style.textContent = "#menuUpdateNotice{position:fixed;z-index:2147483646;top:12px;right:12px;width:min(340px,calc(100vw - 24px));padding:14px;border:1px solid #5c1111;border-radius:8px;box-shadow:0 0 18px rgba(255,23,23,.35);background:#070707;color:#e8dcdc;font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-align:left}#menuUpdateNotice[hidden]{display:none!important}#menuUpdateNotice h3{margin:0 0 6px;font-size:13px;color:#ff3b3b;letter-spacing:1px}#menuUpdateNotice p{margin:0 0 10px;color:#c98f8f;font-size:11px;line-height:1.5}#menuUpdateNotice .mu-actions{display:flex;gap:8px}#menuUpdateNotice button{flex:1;padding:8px;border:1px solid #5c1111;border-radius:6px;cursor:pointer;font:600 11px ui-monospace,monospace;background:#140808;color:#ffb4b4;text-transform:uppercase}#menuUpdateNotice button.mu-primary{background:#c40f0f;color:#fff;border-color:#ff1f1f}";
         document.head.append(style);
@@ -631,41 +639,57 @@
         notice.hidden = true;
         notice.setAttribute("role", "region");
         notice.setAttribute("aria-label", "The Menu update");
-        notice.innerHTML = '<h3>THE MENU :: UPDATE DETECTED</h3><p id="muText" role="status"></p><div class="mu-actions"><button type="button" class="mu-primary" id="muReload">Reload + re-arm</button><button type="button" id="muLater">Later</button></div>';
+        notice.innerHTML = '<h3>THE MENU :: UPDATE DETECTED</h3><p id="muText" role="status" aria-live="polite"></p><div class="mu-actions"><button type="button" class="mu-primary" id="muReload">Reload + re-arm</button><button type="button" id="muLater">Later</button></div>';
         (document.body || document.documentElement).append(notice);
         const text = notice.querySelector("#muText");
-        let shownVersion = null;
-        let snoozedVersion = null;
+        let shownVersion = null, snoozedVersion = null, checking = false;
         notice.querySelector("#muReload").onclick = () => {
           try { localStorage.removeItem("discard-loader-cache"); } catch {}
           location.reload();
         };
         notice.querySelector("#muLater").onclick = () => { snoozedVersion = shownVersion; notice.hidden = true; };
-        let checking = false;
-        const check = async (force) => {
+        const readManifest = async () => {
+          const apiUrl = "https://api.github.com/repos/helpmeid/Discard/contents/release.json?ref=main&_=" + Date.now();
+          try {
+            const file = await fetchWithTimeout(apiUrl, { headers: { Accept: "application/vnd.github+json" } },
+              async response => {
+                if (!response.ok) throw new Error("GitHub API release.json (" + response.status + ")");
+                return response.json();
+              }, "release metadata");
+            if (!file || typeof file.content !== "string") throw new Error("GitHub API returned no release content");
+            return JSON.parse(atob(file.content.replace(/\\s/g, "")));
+          } catch (apiError) {
+            return await fetchWithTimeout("https://raw.githubusercontent.com/helpmeid/Discard/main/release.json?_=" + Date.now(), {},
+              async response => {
+                if (!response.ok) throw new Error("release.json (" + response.status + ")");
+                return response.json();
+              }, "release metadata");
+          }
+        };
+        const check = async (force = false) => {
           if (checking) return;
           checking = true;
           try {
-            const manifest = await fetchWithTimeout(
-              "https://raw.githubusercontent.com/helpmeid/Discard/main/release.json",
-              {},
-              async response => {
-                if (!response.ok) throw new Error(`release.json (${response.status})`);
-                return response.json();
-              },
-              "release metadata"
-            );
-            if (!manifest || typeof manifest.version !== "string" || !newer(manifest.version, current())) { if (!force) notice.hidden = true; return; }
+            const installed = current();
+            const manifest = await readManifest();
+            if (!manifest || typeof manifest.version !== "string" || !parts(manifest.version)) throw new Error("Invalid release version");
+            if (!installed || !parts(installed)) throw new Error("Could not determine the installed Discard version");
+            if (!newer(manifest.version, installed)) {
+              if (!force) notice.hidden = true;
+              return;
+            }
             if (!force && manifest.version === snoozedVersion) return;
             shownVersion = manifest.version;
-            text.textContent = "Discard " + manifest.version + " is live (you run " + current() + "). Reload The Menu to pull the newest build and re-arm all hooks. Current calls or games will be interrupted.";
+            text.textContent = "Discard " + manifest.version + " is live (you run " + installed + "). Reload The Menu to pull the newest build and re-arm all hooks. Current calls or games will be interrupted.";
             notice.hidden = false;
           } catch (error) {
-            console.warn("GitHub update check failed:", error);
+            console.warn("The Menu update check failed:", error);
           } finally { checking = false; }
         };
-        setInterval(() => { if (!document.hidden) check(false); }, 60000);
+        setInterval(() => { if (!document.hidden) check(false); }, 120000);
         window.addEventListener("focus", () => check(false));
+        window.addEventListener("online", () => check(false));
+        document.addEventListener("visibilitychange", () => { if (!document.hidden) check(false); });
         check(false);
         const logClose = document.querySelector("#updateLogClose");
         if (logClose) {
